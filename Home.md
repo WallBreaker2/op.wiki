@@ -10,23 +10,23 @@ op插件在2019年时开始开发，一直在更新中
 5. 插件有32位和64位版本，支持32/64位绑定
 6. 项目完全开源,无后门无病毒，可放心使用
 ## 文档目
-1. [[简介|index]]： 简要介绍op插件的主要功能
+1. [[简介|Home]]： 简要介绍op插件的主要功能
 2. [[快速开始|quick_start]]： 通过一个简单的例子快速入门
 3. [[安装和编译|install_build]]： 介绍插件的安装方式和编译步骤
 4. [[接口说明|interface]]： 详细介绍op插件的所有接口
-   1. [[窗口|interface/window]]： 窗口查询，遍历，发送字符等窗口操作
-   2. [[基本设置|interface/base_option]]： 设置插件的一些属性，例如路径，开启调试信息等
-   3. [[后台设置|interface/background]]： 窗口绑定相关
-   4. [[WinApi|interface/winapi]]： 一些常用winapi的封装
-   5. [[键鼠|interface/keypad_mouse]]： 常见的鼠标和键盘操作
-   6.  [[图色|interface/image_proc]]： 找色找图等函数
-   7.  [[算法|interface/algorthm]]： 常用的算法，例如A星
-   8.  [[文字识别|interface/ocr]]：设置字库，Ocr等
+   1. [[窗口|window]]： 窗口查询，遍历，发送字符等窗口操作
+   2. [[基本设置|base_option]]： 设置插件的一些属性，例如路径，开启调试信息等
+   3. [[后台设置|background]]： 窗口绑定相关
+   4. [[WinApi|winapi]]： 一些常用winapi的封装
+   5. [[键鼠|keypad_mouse]]： 常见的鼠标和键盘操作
+   6.  [[图色|image_proc]]： 找色找图等函数
+   7.  [[算法|algorithm]]： 常用的算法，例如A星
+   8.  [[文字识别|ocr]]：设置字库，Ocr等
 5.  Demo：介绍常见几种语言的调用例子
-    1.  [[C++|demo/c++]]
-    2.  [[Python|/demo/lua]]
-    3.  [[lua|demo/lua]]
-6.  [[常见问题|QA.md)]]： 一些常见问题的处理
+    1.  [[C++|c++]]
+    2.  [[Python|lua]]
+    3.  [[lua|lua]]
+6.  [[常见问题|QA]]： 一些常见问题的处理
 
  
 
