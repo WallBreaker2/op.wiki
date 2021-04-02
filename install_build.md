@@ -9,7 +9,7 @@ regsvr32 op_x86.dll
 ```
 ## 编译
 ### 编译环境
-* OS: windows 10 64位d
+* OS: windows 10 64位
 * 编译器: vs2019 MSVC2017 32/64
 * Windows SDK: 10.0.18362.0 (如果不同，可以在vs项目属性-->常规-->Windows SDk版本手动改一下)
 * DirectX SDK: 最新的即可
