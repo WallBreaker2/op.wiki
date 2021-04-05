@@ -30,7 +30,7 @@ op_ret = op.ClientToScreen(hwnd,x,y)
 ---
 ### EnumProcess
 #### 函数简介:
-把窗口坐标转换为屏幕坐标 
+根据进程名枚举进程
 
 #### 函数原型:
 ```vb
