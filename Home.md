@@ -29,6 +29,17 @@ op 插件在 2019 年时开始开发，一直在更新中
 - [Algorithm](./algorithm): 常用的算法，例如 A 星算法
 - [System](./system)：系统命令行
 
+## Demo
+
+- [C++](./c++.md)
+- [Lua](./lua.md)
+- [Golang](./golang.md)
+- [Python](./python.md)
+
 ## 下载
 
 [插件下载](https://github.com/WallBreaker2/op/releases)
+
+## 常见问题
+
+- [QA](./qa.md)
