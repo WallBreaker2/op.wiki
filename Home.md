@@ -17,16 +17,16 @@ op 插件在 2019 年时开始开发，一直在更新中
 
 ## 文档目录
 
-- [Quickstart](/docs/quickstart.md): 快速入门
-- [install](/docs/install.md): 插件注册
-- [Base](/docs/base.md)：基本设置、窗口后台绑定
-- [Window](/docs/window.md) ：窗口查询、遍历、发送字符等窗口操作
-- [Moose](/docs/mouse.md)：鼠标操作
-- [keypad](/docs/keypad.md)：键盘按键操作
+- [Quickstart](/quickstart.md): 快速入门
+- [install](/install.md): 插件注册
+- [Base](/base.md)：基本设置、窗口后台绑定
+- [Window](/window.md) ：窗口查询、遍历、发送字符等窗口操作
+- [Moose](/mouse.md)：鼠标操作
+- [keypad](/keypad.md)：键盘按键操作
 - [Ocr](/docs/ocr.md)：文字识别
-- [Image Proc](/docs/ImageProc.md): 图片处理，找图、找色
-- [Algorithm](/docs/algorithm.md): 算法
-- [System](/docs/system.md)：系统命令行
+- [Image Proc](/ImageProc.md): 图片处理，找图、找色
+- [Algorithm](/algorithm.md): 算法
+- [System](/system.md)：系统命令行
 
 ## 下载
 
