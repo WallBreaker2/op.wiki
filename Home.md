@@ -17,6 +17,7 @@ op 插件在 2019 年时开始开发，一直在更新中
 
 ## 文档目录
 
+<<<<<<< HEAD
 - [Quickstart](./quickstart.md): 快速入门
 - [install](./install.md): 插件注册
 - [Base](./base.md)：基本设置, 比如:全局路径
@@ -28,6 +29,18 @@ op 插件在 2019 年时开始开发，一直在更新中
 - [Image Proc](./ImageProc.md): 找色、找图等函数
 - [Algorithm](./algorithm.md): 常用的算法，例如 A 星算法
 - [System](./system.md)：系统命令行
+=======
+- [Quickstart](./docs/quickstart.md): 快速入门
+- [install](/install.md): 插件注册
+- [Base](/base.md)：基本设置、窗口后台绑定
+- [Window](/window.md) ：窗口查询、遍历、发送字符等窗口操作
+- [Moose](/mouse.md)：鼠标操作
+- [keypad](/keypad.md)：键盘按键操作
+- [Ocr](/docs/ocr.md)：文字识别
+- [Image Proc](/ImageProc.md): 图片处理，找图、找色
+- [Algorithm](/algorithm.md): 算法
+- [System](/system.md)：系统命令行
+>>>>>>> 351721425ed2cb573de765f268fc80ccf31efb49
 
 ## 下载
 
