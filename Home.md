@@ -17,7 +17,7 @@ op 插件在 2019 年时开始开发，一直在更新中
 
 ## 文档目录
 
-- [Quickstart](./quickstart.md): 快速入门
+- [Quickstart](./docs/quickstart.md): 快速入门
 - [install](/install.md): 插件注册
 - [Base](/base.md)：基本设置、窗口后台绑定
 - [Window](/window.md) ：窗口查询、遍历、发送字符等窗口操作
