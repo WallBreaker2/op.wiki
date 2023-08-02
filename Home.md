@@ -18,7 +18,7 @@ op 插件在 2019 年时开始开发，一直在更新中
 ## 文档目录
 
 - [Quickstart](./quickstart): 快速入门
-- [install](./install): 插件注册
+- [Install](./install): 插件注册、免注册
 - [Base](./base)：基本设置, 比如:全局路径
 - [Background](./background): 窗口绑定相关
 - [Window](./window) ：窗口查询、遍历、发送字符等窗口操作
