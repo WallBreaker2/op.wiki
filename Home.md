@@ -31,10 +31,10 @@ op 插件在 2019 年时开始开发，一直在更新中
 
 ## Demo
 
-- [C++](./c++.md)
-- [Lua](./lua.md)
-- [Golang](./golang.md)
-- [Python](./python.md)
+- [C++](./c++)
+- [Lua](./lua)
+- [Golang](./golang)
+- [Python](./python)
 
 ## 下载
 
@@ -42,4 +42,4 @@ op 插件在 2019 年时开始开发，一直在更新中
 
 ## 常见问题
 
-- [QA](./qa.md)
+- [QA](./qa)
