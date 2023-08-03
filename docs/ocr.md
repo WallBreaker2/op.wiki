@@ -77,14 +77,14 @@ op_ret = op.SetDict(0,"test.txt")
 设置内存字库文件
 
 ```c
-void SetMemDict(long idx, const wchar_t* data, long size, long* ret);
+long SetMemDict(idx,data,size)
 ```
 
-| 参数  | 类型   | 描述         |
-| ----- | ------ | ------------ |
-| index | int    | 字库的序号   |
-| data  | string | 字库内容数据 |
-| size  | int    | 字库大小     |
+| 参数  | 类型  | 描述         |
+| ----- | ----- | ------------ |
+| index | int   | 字库的序号   |
+| data  | bytes | 字库内容数据 |
+| size  | int   | 字库大小     |
 
 **返回值**
 
@@ -95,7 +95,11 @@ void SetMemDict(long idx, const wchar_t* data, long size, long* ret);
 
 **示例**
 
-无
+```go
+// 该代码为golang示例
+str := []byte("FFFFFFFFFF$这是不正确的字库数据,用于测试$0.0.3312$36")
+op.SetMemDict(1, str, len(str))
+```
 
 ### UseDict
 
