@@ -30,7 +30,7 @@ int main(int argc, char* argv[])
 	//op接口的类名为libop,这里直接实例化使用即可
 	libop op;
 	wstring ver;
-	op.Ver(ver);
+	ver = op.Ver();
 	std::wcout << ver << std::endl;
 	long ret;
 	op.MoveTo(30, 30, &ret);
