@@ -339,16 +339,12 @@ End If
 
 
 
-op_ret = op.FindStr(0,0,2000,2000,"长安|洛阳","9f2e3f-000000",1.0,intX,intY)
+op_ret = op.FindStr(0,0,2000,2000,"yes|no","rrggbb-000000",1.0,intX,intY)
 If intX >= 0 and intY >= 0 Then
      op.MoveTo intX,intY
 End If
 
-// 查找时,对多行文本进行换行,换行分隔符是"|". 语法是在","后增加换行字符串.任意字符串都可以.
-op_ret = op.FindStr(0,0,2000,2000,"长安|洛阳","9f2e3f-000000,|",1.0,intX,intY)
-If intX >= 0 and intY >= 0 Then
-     op.MoveTo intX,intY
-End If
+
 ```
 
 ### FindStrEx
@@ -367,7 +363,7 @@ string FindStrEx(x1,y1,x2,y2,string,color_format,sim)
 | y1           | int    | 区域的左上 Y 坐标                                                          |
 | x2           | int    | 区域的右下 X 坐标                                                          |
 | y2           | int    | 区域的右下 Y 坐标                                                          |
-| string       | string | 待查找的字符串,可以是字符串组合，比如"长安\|洛阳\|大雁塔",中间用"\|"来分割 |
+| string       | string | 待查找的字符串,可以是字符串组合，比如"伤害\|攻击\|血量",中间用"\|"来分割 |
 | color_format | string | 颜色格式串，比如"FFFFFF-000000\|CCCCCC-000000"每种颜色用"\|"分割           |
 | sim          | double | 相似度,取值范围 0.1-1.0                                                    |
 
@@ -382,7 +378,7 @@ string FindStrEx(x1,y1,x2,y2,string,color_format,sim)
 此函数的原理是先 Ocr 识别，然后再查找,若当前对象未设置字库，则使用 ocr 引擎进行文字识别
 
 ```c
-op_ret = op.FindStrEx(0,0,2000,2000,"长安|洛阳","9f2e3f-000000",1.0)
+op_ret = op.FindStrEx(0,0,2000,2000,"伤害|攻击|血量","9f2e3f-000000",1.0)
 If len(op_ret) > 0 Then
    ss = split(op_ret,"|")
    index = 0
@@ -431,7 +427,7 @@ string FindStrEx(x1,y1,x2,y2,string,color_format,sim)
 此函数的原理是先 Ocr 识别，然后再查找,若当前对象未设置字库，则使用 ocr 引擎进行文字识别
 
 ```c
-op_ret = op.FindStrEx(0,0,2000,2000,"长安|洛阳","9f2e3f-000000",1.0)
+op_ret = op.FindStrEx(0,0,2000,2000,"伤害|攻击|血量","eeddff-000000",1.0)
 If len(op_ret) > 0 Then
    ss = split(op_ret,"|")
    index = 0
