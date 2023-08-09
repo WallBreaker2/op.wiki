@@ -5,7 +5,7 @@
 ## 接口目录
 
 - [GetCursorPos](#getcursorpos): 获取鼠标位置
-- [MoveR](#mover): 鼠标移动
+- [MoveR](#mover): 鼠标相对于上次坐标移动
 - [MoveTo](#moveto): 鼠标移动到指定坐标
 - [MoveToEx](#movetoex): 鼠标移动到指定随机坐标
 - [LeftClick](#leftclick): 按下鼠标左键
@@ -53,7 +53,7 @@ printf("x:%d,y:%d",x,y)
 
 ### MoveR
 
-获取鼠标位置
+鼠标相对于上次的位置移动 rx,ry.
 
 ```c
 long MoveR(rx,ry)
