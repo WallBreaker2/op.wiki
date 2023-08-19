@@ -27,21 +27,22 @@ long BindWindow(hwnd,display,mouse,keypad,mode)
 
 **display**
 
-| 值         | 描述                                                     |
-| ---------- | -------------------------------------------------------- |
-| normal     | 正常模式,平常我们用的前台截屏模式                        |
-| gdi        | gdi 模式,用于窗口采用 GDI 方式刷新时,此模式占用 CPU 较大 |
-| gdi2       | gdi2 模式,此模式兼容性较强,但是速度比 gdi 模式要慢许多   |
-| dx         | dx 模式,等同于 dx.d3d9                                   |
-| dx2        | dx2 模式,用于窗口采用 dx 模式刷新                        |
-| dx.d3d9    | d3d9 模式,使用 d3d9 渲染                                 |
-| dx.d3d10   | d3d10 模式,使用 d3d10 渲染                               |
-| dx.d3d11   | d3d11 模式,使用 d3d11 渲染                               |
-| opengl     | opengl 模式，使用 opengl 渲染的窗口                      |
-| opengl.std | 测试中                                                   |
-| opengl.nox | opengl 模式，针对最新夜神模拟器的渲染方式，测试中...     |
-| opengl.es  | 测试中...                                                |
-| opengl.fi  | 测试中...                                                |
+| 值          | 描述                                                     |
+| ----------- | -------------------------------------------------------- |
+| normal      | 正常模式,平常我们用的前台截屏模式                        |
+| normal.dxgi | dxgi 截图模式，这个速度更快，更省 CPU                    |
+| gdi         | gdi 模式,用于窗口采用 GDI 方式刷新时,此模式占用 CPU 较大 |
+| gdi2        | gdi2 模式,此模式兼容性较强,但是速度比 gdi 模式要慢许多   |
+| dx          | dx 模式,等同于 dx.d3d9                                   |
+| dx2         | dx2 模式,用于窗口采用 dx 模式刷新                        |
+| dx.d3d9     | d3d9 模式,使用 d3d9 渲染                                 |
+| dx.d3d10    | d3d10 模式,使用 d3d10 渲染                               |
+| dx.d3d11    | d3d11 模式,使用 d3d11 渲染                               |
+| opengl      | opengl 模式，使用 opengl 渲染的窗口                      |
+| opengl.std  | 测试中                                                   |
+| opengl.nox  | opengl 模式，针对最新夜神模拟器的渲染方式，测试中...     |
+| opengl.es   | 测试中...                                                |
+| opengl.fi   | 测试中...                                                |
 
 **mouse**
 
