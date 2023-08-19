@@ -82,7 +82,7 @@ func main(){
         return
     }
 
-    op, _ := com.NewCOMObject("op.opsoft")
+    op, _ := NewCOMObject("op.opsoft")
 	defer op.Release()
 
 	fmt.Println(op.Ver())
