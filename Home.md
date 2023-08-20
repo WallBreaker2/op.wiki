@@ -27,6 +27,7 @@ op 插件在 2019 年时开始开发，一直在更新中
 - [Ocr](./ocr)：设置字库、文字识别
 - [Image Proc](./ImageProc): 找色、找图等函数
 - [Algorithm](./algorithm): 常用的算法，例如 A 星算法
+- [Memory](./memory): 内存相关操作
 - [System](./system)：系统命令行
 
 ## Demo
