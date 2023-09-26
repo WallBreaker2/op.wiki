@@ -38,7 +38,7 @@ regsvr32 op_x86.dll
 - 0：表示操作失败。
 - 1：表示操作成功。
 
-**示例**
+**示例一**
 
 ```c
 int result = setupW(L"./op_x64.dll");
@@ -47,4 +47,28 @@ if (result == 0) {
 } else {
     printf("加载 op_x64文件成功！");
 }
+```
+
+**示例二**
+
+```python
+from ctypes import *
+from win32com.client import Dispatch
+
+# 加载免注册dll
+dll = windll.LoadLibrary("./tools_64.dll")
+
+# 调用setupW函数
+result = dll.setupW("./op_x64.dll")
+
+# 如果result不等于1,则执行失败
+if result != 1:
+    exit(0)
+
+# 创建对象
+op = Dispatch("op.opsoft")
+
+# print version of op 打印op插件的版本
+print(op.Ver())
+
 ```
