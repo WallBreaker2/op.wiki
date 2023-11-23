@@ -33,6 +33,7 @@ op 插件在 2019 年时开始开发，一直在更新中
 ## Demo
 
 - [C++](./c++)
+- [c#](./cs.md)
 - [Lua](./lua)
 - [Golang](./golang)
 - [Python](./python)
