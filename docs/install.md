@@ -72,3 +72,9 @@ op = Dispatch("op.opsoft")
 print(op.Ver())
 
 ```
+
+**C# 免注册**
+
+```c#
+
+```
