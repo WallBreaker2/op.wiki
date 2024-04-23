@@ -677,38 +677,6 @@ var size int
 op.GetScreenDataBmp(0, 0, 2000,2000,&data,&size)
 ```
 
-### GetScreenDataBmp
-
-获取指定区域的图像,用 24 位位图的数据格式返回
-
-```c
-long GetScreenDataBmp(x1,y1,x2,y2,data,size)
-```
-
-| 参数 | 类型  | 描述                        |
-| ---- | ----- | --------------------------- |
-| x1   | int   | 区域的左上 X 坐标           |
-| y1   | int   | 区域的左上 Y 坐标           |
-| x2   | int   | 区域的右下 X 坐标           |
-| y2   | int   | 区域的右下 Y 坐标           |
-| data | int\* | 变参指针:返回图片的数据指针 |
-| size | int\* | 变参指针:返回图片的数据长度 |
-
-**返回值**
-
-类型：`int`
-
-- 0：失败
-- 1：成功
-
-**示例**
-
-```c
-var data  int
-var size int
-op.GetScreenDataBmp(0, 0, 2000,2000,&data,&size)
-```
-
 ### GetScreenFrameInfo
 
 获取屏幕帧信息,刚方法未导出到 com 库

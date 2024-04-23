@@ -357,55 +357,6 @@ End If
 string FindStrEx(x1,y1,x2,y2,string,color_format,sim)
 ```
 
-| 参数         | 类型   | 描述                                                                     |
-| ------------ | ------ | ------------------------------------------------------------------------ |
-| x1           | int    | 区域的左上 X 坐标                                                        |
-| y1           | int    | 区域的左上 Y 坐标                                                        |
-| x2           | int    | 区域的右下 X 坐标                                                        |
-| y2           | int    | 区域的右下 Y 坐标                                                        |
-| string       | string | 待查找的字符串,可以是字符串组合，比如"伤害\|攻击\|血量",中间用"\|"来分割 |
-| color_format | string | 颜色格式串，比如"FFFFFF-000000\|CCCCCC-000000"每种颜色用"\|"分割         |
-| sim          | double | 相似度,取值范围 0.1-1.0                                                  |
-
-**返回值**
-
-类型：`string`
-
-返回所有找到的坐标集合,格式如下: "id,x0,y0|id,x1,y1|......|id,xn,yn" 比如"0,100,20|2,30,40" 表示找到了两个,第一个,对应的是序号为 0 的字符串,坐标是(100,20),第二个是序号为 2 的字符串,坐标(30,40)
-
-**示例**
-
-此函数的原理是先 Ocr 识别，然后再查找,若当前对象未设置字库，则使用 ocr 引擎进行文字识别
-
-```c
-op_ret = op.FindStrEx(0,0,2000,2000,"伤害|攻击|血量","9f2e3f-000000",1.0)
-If len(op_ret) > 0 Then
-   ss = split(op_ret,"|")
-   index = 0
-   count = UBound(ss) + 1
-   Do While index < count
-      TracePrint ss(index)
-      sss = split(ss(index),",")
-      id = int(sss(0))
-      x = int(sss(1))
-      y = int(sss(2))
-      op.MoveTo x,y
-      Delay 1000
-      index = index+1
-   Loop
-End If
-```
-
-### FindStrEx
-
-在屏幕范围(x1,y1,x2,y2)内,查找 string(可以是任意字符串的组合)
-
-该接口和 FindStr 类似，可以返回符合 color_format 的所有坐标位置
-
-```c
-string FindStrEx(x1,y1,x2,y2,string,color_format,sim)
-```
-
 | 参数         | 类型   | 描述                                                                       |
 | ------------ | ------ | -------------------------------------------------------------------------- |
 | x1           | int    | 区域的左上 X 坐标                                                          |
