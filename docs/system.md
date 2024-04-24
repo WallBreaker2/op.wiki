@@ -7,6 +7,10 @@
 - [RunApp](#runapp): 运行可执行文
 - [WinExec](#winexec): 运行可执行文件
 - [GetCmdStr](#getcmdstr): 运行命令行
+- [Delay](#delay): 延时
+- [Delays](#delays): 指定范围内随机毫秒数延迟
+- [SetClipboard](#setclipboard): 设置剪贴板数据
+- [GetClipboard](#getclipboard): 获取剪贴板数据
 
 ## 接口方法
 
@@ -99,4 +103,102 @@ cmd 输出的字符
 
 ```c
 str = op.GetCmdStr("cmd.exe" 2000)
+```
+
+### SetClipboard
+
+设置剪贴板数据
+
+```c
+long SetClipboard(str)
+```
+
+| 参数 | 类型   | 描述                     |
+| ---- | ------ | ------------------------ |
+| str  | string | 指设置剪贴板内容的字符串 |
+
+**返回值**
+
+类型：`int`
+
+- 0: 失败
+- 1: 成功
+
+**示例**
+
+```c
+ret = op.SetClipboard("Hello, World! This is a test string for the clipboard.")
+```
+
+### GetClipboard
+
+从系统剪贴板获取数据
+
+```c
+string GetClipboard()
+```
+
+**返回值**
+
+类型：`string`
+
+成功则返回剪贴板数据
+
+**示例**
+
+```c
+str = op.GetClipboard()
+```
+
+### Delay
+
+该函数旨在实现一个指定毫秒数的延迟，同时确保在此期间不会阻塞用户界面（UI）操作
+
+```c
+long Delay(mis)
+```
+
+| 参数 | 类型 | 描述                       |
+| ---- | ---- | -------------------------- |
+| mis  | int  | 指定延迟的时间，单位为毫秒 |
+
+**返回值**
+
+类型：`int`
+
+- 0: 失败
+- 1: 成功
+
+**示例**
+
+```c
+ret = op.Delay(2000) // 2秒
+```
+
+### Delays
+
+该函数旨在实现一个指定毫秒数的延迟，同时确保在此期间不会阻塞用户界面（UI）操作；
+
+```c
+long Delays(mis_min,mis_max)
+```
+
+| 参数    | 类型 | 描述                             |
+| ------- | ---- | -------------------------------- |
+| mis_min | int  | 指定延迟时间的最小值，单位为毫秒 |
+| mis_max | int  | 指定延迟时间的最大值，单位为毫秒 |
+
+**返回值**
+
+类型：`int`
+
+- 0: 失败
+- 1: 成功
+
+函数将随机选择一个介于 mis_min 和 mis_max 之间的延迟时间。
+
+**示例**
+
+```c
+ret = op.Delays(1000,5000) // 最小1秒, 最大5秒
 ```

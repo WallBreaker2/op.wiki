@@ -6,6 +6,8 @@
 
 - [BindWindow](#bindwindow): 绑定窗口
 - [UnBindWindow](#unbindwindow): 解除绑定窗口
+- [IsBind](#isbind): 判断当前对象是否已绑定窗口
+- [GetBindWindow](#getbindwindow): 获取当前对象已经绑定的窗口句柄
 
 ## 接口方法
 
@@ -99,4 +101,45 @@ long UnBindWindow()
 
 ```c
 op_ret = op.UnBindWindow()
+```
+
+### GetBindWindow
+
+获取当前对象已经绑定的窗口句柄. 无绑定返回:0
+
+```c
+long GetBindWindow()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0: 没有绑定窗口
+
+**示例**
+
+```c
+op_ret = op.GetBindWindow()
+```
+
+### IsBind
+
+该函数旨在判断当前对象是否已绑定窗口
+
+```c
+long IsBind()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0: 表示未绑定状态
+- 1: 表示已绑定状态
+
+**示例**
+
+```c
+op_ret = op.IsBind()
 ```

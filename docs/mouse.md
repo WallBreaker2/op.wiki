@@ -20,6 +20,7 @@
 - [RightUp](#rightup): 弹起鼠标右键
 - [WheelDown](#wheeldown): 滚轮向下滚
 - [WheelUp](#wheelup): 滚轮向上滚
+- [SetMouseDelay](#setmousedelay): 设置鼠标单击或者双击时,鼠标按下和弹起的时间间隔
 
 ## 接口方法
 
@@ -383,4 +384,36 @@ long WheelUp()
 
 ```c
 op.WheelUp()
+```
+
+### SetMouseDelay
+
+该函数旨在设置鼠标单击或双击时，鼠标按下和弹起之间的时间间隔。
+
+```c
+long SetMouseDelay(type,delay)
+```
+
+| 参数  | 类型   | 描述                                                             |
+| ----- | ------ | ---------------------------------------------------------------- |
+| type  | string | 鼠标类型，取值： "normal" \| "windows" \| "dx"                   |
+| delay | int    | 指定鼠标按下和弹起之间的时间间隔，单位通常为毫秒（milliseconds） |
+
+当取值为"normal",默认为: 30ms
+
+当取值为"windows",默认为: 10ms
+
+当取值为"dx",默认为: 40ms
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.SetMouseDelay("dx",1000)
 ```

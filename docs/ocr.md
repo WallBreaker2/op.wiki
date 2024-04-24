@@ -2,6 +2,8 @@
 
 文字识别
 
+如果不设置字库，则使用 OCR 引擎识别，默认 32 位使用: `tess_model`,64 位则时使用: `paddle`
+
 ## 接口目录
 
 - [SetOcrEngine](#setocrengine): 设置 OCR 引擎 **未导出 COM**

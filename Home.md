@@ -28,7 +28,7 @@ op 插件在 2019 年时开始开发，一直在更新中
 - [Image Proc](./ImageProc): 找色、找图等函数
 - [Algorithm](./algorithm): 常用的算法，例如 A 星算法
 - [Memory](./memory): 内存相关操作
-- [System](./system)：系统命令行
+- [System](./system)：系统命令
 
 ## Demo
 
@@ -41,6 +41,8 @@ op 插件在 2019 年时开始开发，一直在更新中
 ## 下载
 
 [插件下载](https://github.com/WallBreaker2/op/releases)
+
+[测试工具](https://github.com/flaot/OPTestTool)
 
 ## 常见问题
 

@@ -11,9 +11,17 @@ QQ 群：743710486
    - 解决方案： 需要把**tess_model**文件夹放到程序根目录
    - 目录结构：
 
-   ```
-      |-- tess_model
-      |-- op_x64.dll
-      |-- tools_64.dll
-      |-- main.py
-   ```
+     ```file
+     project/
+     |-- tess_model/
+     | |-- ...
+     |
+     |-- paddle/
+     | |-- ...
+     |
+     |-- tools.dll
+     |-- tools_86.dll
+     |-- op_x64.dll
+     |-- op_x86.dll.dll
+     |-- main.py
+     ```
