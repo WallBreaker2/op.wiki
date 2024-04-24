@@ -6,7 +6,6 @@
 
 ## 接口目录
 
-- [SetOcrEngine](#setocrengine): 设置 OCR 引擎 **未导出 COM**
 - [SetDict](#setdict): 设置字库
 - [SetMemDict](#setmemdict): 设置内存字库
 - [UseDict](#usedict): 选择字库
@@ -20,31 +19,6 @@
 - [FindLine](#findline): 寻找屏幕中的线
 
 ## 接口方法
-
-### SetOcrEngine
-
-设置 OCR 引擎
-
-```c
-long SetOcrEngine(path_of_engine,dll_name,argv)
-```
-
-| 参数           | 类型   | 描述                                            |
-| -------------- | ------ | ----------------------------------------------- |
-| path_of_engine | string | 指定 OCR 引擎的路径                             |
-| dll_name       | string | OCR 引擎 DLL 名称                               |
-| argv           | string | 指定要传递给 OCR 引擎的任何其他参数,可以为 NULL |
-
-**返回值**
-
-类型：`int`
-
-- 0：失败
-- 1：成功
-
-**示例**
-
-无
 
 ### SetDict
 
