@@ -5,6 +5,7 @@
 ## 接口目录
 
 - [BindWindow](#bindwindow): 绑定窗口
+- [BindWindowEx](#bindwindowex): 扩展绑定窗口
 - [UnBindWindow](#unbindwindow): 解除绑定窗口
 - [IsBind](#isbind): 判断当前对象是否已绑定窗口
 - [GetBindWindow](#getbindwindow): 获取当前对象已经绑定的窗口句柄
@@ -81,6 +82,29 @@ op_ret = op.BindWindow(hwnd,"normal","normal","normal",0)
 // display: gdi 鼠标:前台 键盘:前台 模式1
 op_ret = op.BindWindow(hwnd,"gdi","normal","normal",1)
 ```
+
+### BindWindowEx
+扩展绑定接口，用于显示窗口和输入窗口不是同一个句柄的场景，取值与上述相同。
+```c
+long BindWindowEx(display_hwnd,input_hwnd,display,mouse,keypad,mode)
+```
+
+| 参数         | 类型   | 描述                                             |
+| ------------ | ------ | ------------------------------------------------ |
+| display_hwnd | int    | 显示窗口句柄，用于截图、取色、找图等显示相关操作 |
+| input_hwnd   | int    | 输入窗口句柄，用于鼠标和键盘模拟                 |
+| display      | string | 屏幕显示模式                                     |
+| mouse        | string | 鼠标仿真模式                                     |
+| keypad       | string | 键盘仿真模式                                     |
+| mode         | int    | 模式，取值 0、1                                  |
+
+**返回值**
+
+类型：`int`
+
+* 0: 失败
+* 1: 成功
+
 
 ### UnBindWindow
 
