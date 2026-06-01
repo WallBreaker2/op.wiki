@@ -54,7 +54,6 @@ long BindWindow(hwnd,display,mouse,keypad,mode)
 | 值        | 描述                                   |
 | --------- | -------------------------------------- |
 | normal    | 正常模式,平常我们用的前台鼠标模式      |
-| normal.hd |                                        |
 | windows   | Windows 模式,采取模拟 windows 消息方式 |
 | dx        | dx 模式                                |
 
