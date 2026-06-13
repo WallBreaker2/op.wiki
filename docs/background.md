@@ -34,7 +34,7 @@ long BindWindow(hwnd,display,mouse,keypad,mode)
 | ----------- | -------------------------------------------------------- |
 | normal      | 正常模式,平常我们用的前台截屏模式                        |
 | normal.dxgi | dxgi 截图模式，这个速度更快，更省 CPU                    |
-| normal.wgc  | wgc 截图模式，仅支持 win11 以上版本                      |
+| normal.wgc  | wgc 截图模式，支持 Windows 10 1903 及以上版本            |
 | gdi         | gdi 模式,用于窗口采用 GDI 方式刷新时,此模式占用 CPU 较大 |
 | gdi2        | gdi2 模式,此模式兼容性较强,但是速度比 gdi 模式要慢许多   |
 | dx          | dx 模式,等同于 dx.d3d9                                   |
@@ -62,8 +62,9 @@ long BindWindow(hwnd,display,mouse,keypad,mode)
 | 值        | 描述                                   |
 | --------- | -------------------------------------- |
 | normal    | 正常模式,平常我们用的前台键盘模式      |
-| normal.hd |                                        |
+| normal.hd | 硬件按键模式                           |
 | windows   | Windows 模式,采取模拟 windows 消息方式 |
+| dx        | dx 模式                                |
 
 **返回值**
 

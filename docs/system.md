@@ -16,16 +16,17 @@
 
 ### RunApp
 
-运行可执行文件,可指定模式
+运行可执行文件,可指定模式，并返回启动后的进程 ID
 
 ```c
-long RunApp(app_path,mode)
+long RunApp(app_path,mode,pid)
 ```
 
 | 参数     | 类型   | 描述                   |
 | -------- | ------ | ---------------------- |
 | app_path | string | 指定的可执行程序全路径 |
 | mode     | int    | 取值如下               |
+| pid      | int\*  | 变参指针: 返回进程 ID  |
 
 **mode**
 
@@ -44,7 +45,8 @@ long RunApp(app_path,mode)
 **示例**
 
 ```c
-op.RunApp("c:\\windows\\notepad.exe",0)
+var pid int
+op.RunApp("c:\\windows\\notepad.exe",0,&pid)
 ```
 
 ### WinExec
@@ -102,7 +104,7 @@ cmd 输出的字符
 **示例**
 
 ```c
-str = op.GetCmdStr("cmd.exe" 2000)
+str = op.GetCmdStr("cmd.exe",2000)
 ```
 
 ### SetClipboard

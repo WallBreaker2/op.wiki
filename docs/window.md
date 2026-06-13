@@ -37,6 +37,7 @@ windows 窗口相关操作
 - [SetWindowTransparent](#setwindowtransparent): 设置窗口的透明度
 - [SendString](#sendstring): 向指定窗口发送文本数据
 - [SendStringIme](#sendstringime): 向指定窗口发送文本数据
+- [LayoutWindows](#layoutwindows): 按指定方式排列窗口
 
 ## 接口方法
 
@@ -738,6 +739,31 @@ var y =100
 op_ret = op.ScreenToClient(hwnd,&x,&y)
 ```
 
+### SendPaste
+
+向指定窗口发送粘贴命令
+
+```c
+long SendPaste(hwnd)
+```
+
+| 参数 | 类型 | 描述           |
+| ---- | ---- | -------------- |
+| hwnd | int  | 指定的窗口句柄 |
+
+**返回值**
+
+类型：`int`
+
+- 0: 失败
+- 1: 成功
+
+**示例**
+
+```c
+op.SendPaste(hwnd)
+```
+
 ### SetClientSize
 
 设置窗口客户区域的宽度和高度
@@ -943,4 +969,60 @@ long SendStringIme(hwnd,str)
 
 ```c
 op_ret = op.SendStringIme(hwnd,"我是来测试的")
+```
+
+### LayoutWindows
+
+按指定方式排列窗口
+
+```c
+long LayoutWindows(hwnds,layout_type,columns,start_x,start_y,gap_x,gap_y,size_mode,window_width,window_height,anchor_mode)
+```
+
+| 参数          | 类型   | 描述                                |
+| ------------- | ------ | ----------------------------------- |
+| hwnds         | string | 窗口句柄列表，多个句柄使用竖线分割  |
+| layout_type   | int    | 排列方式，取值如下                  |
+| columns       | int    | 宫格模式下每行窗口数量              |
+| start_x       | int    | 排列起点 X 坐标                     |
+| start_y       | int    | 排列起点 Y 坐标                     |
+| gap_x         | int    | 窗口横向间距                        |
+| gap_y         | int    | 窗口纵向间距                        |
+| size_mode     | int    | 窗口大小策略，取值如下              |
+| window_width  | int    | 统一大小时的目标客户区宽度          |
+| window_height | int    | 统一大小时的目标客户区高度          |
+| anchor_mode   | int    | 排列时使用的矩形基准，取值如下      |
+
+**layout_type**
+
+| 值  | 描述 |
+| --- | ---- |
+| 0   | 宫格 |
+| 1   | 对角线 |
+
+**size_mode**
+
+| 值  | 描述           |
+| --- | -------------- |
+| 0   | 保持原窗口大小 |
+| 1   | 统一客户区大小 |
+
+**anchor_mode**
+
+| 值  | 描述           |
+| --- | -------------- |
+| 0   | 按窗口外框排列 |
+| 1   | 按客户区排列   |
+
+**返回值**
+
+类型：`int`
+
+- 0: 失败
+- 1: 成功
+
+**示例**
+
+```c
+op.LayoutWindows("123456|234567",0,2,0,0,10,10,1,320,240,0)
 ```

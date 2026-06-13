@@ -1,94 +1,23 @@
-# python
+# Python
 
-python 的调用示例
+Python 相关示例目录。
 
-## Code
+## 基础示例
 
-```python
+- [Python 基础调用示例](./python-basic)：COM 对象、窗口绑定、鼠标键盘、图色和 OCR
+- [Python 免注册调用示例](./python-regfree)：使用 `tools.dll` 免注册加载 op 插件
 
-from win32com.client import Dispatch
-class Demo:
-    def __init__(self):
-        #创建com对象
-        self.op=op=Dispatch("op.opsoft");
-        self.hwnd=0;
-        self.send_hwnd=0;
-        print("init");
+## OCR 示例
 
+- [Python 大漠字库 OCR 示例](./python-dm-ocr)：绑定 MuMu 窗口并使用大漠点阵字库识别文字
 
-    def test_base(self):
-         #输出插件版本号
-         print("op ver:",self.op.Ver());
-         print("path:",self.op.GetPath());
-         self.op.SetShowErrorMsg(2);
-         r=self.op.WinExec("notepad",1);
-         print("Exec notepad:",r);
+## OpenCV 示例
 
+- [Python OpenCV 版本示例](./python-opencv-version)：查看 op 和 OpenCV 版本
+- [Python OpenCV 预处理示例](./python-opencv-preprocess)：文件预处理流水线
+- [Python OpenCV 单模板匹配示例](./python-opencv-template-match)：单模板匹配
+- [Python OpenCV 多模板匹配示例](./python-opencv-multi-template)：多模板匹配
+- [Python OpenCV 内存输入匹配示例](./python-opencv-memory-input)：使用 `SetDisplayInput("mem:...")` 匹配内存图片
+- [Python OpenCV 连通域和轮廓示例](./python-opencv-components-contours)：连通域和轮廓分析
 
-
-    def test_window_api(self):
-        #测试窗口接口
-
-        self.hwnd = self.op.FindWindow("","无标题 - 记事本");
-        print("parent hwnd:",self.hwnd);
-        if self.hwnd:
-            self.send_hwnd=self.op.FindWindowEx(self.hwnd,"Edit","");
-        print("child hwnd:",self.send_hwnd);
-        return 0;
-
-    def test_bkmode(self):
-        r=self.op.BindWindow(self.hwnd,"gdi","normal","normal",0);
-        if r == 0:
-            print("bind false");
-        return r;
-
-    def test_bkmouse_bkkeypad(self):
-        self.op.MoveTo(200,200);
-        self.op.Sleep(200);
-        self.op.LeftClick();
-        self.op.Sleep(1000);
-        r=self.op.SendString(self.send_hwnd,"Hello World!");
-        print("SendString ret:",r);
-        self.op.Sleep(1000);
-        return 0;
-
-    def test_bkimage(self):
-        cr=self.op.GetColor(30,30);
-        print("color of (30,30):",cr);
-        ret=self.op.Capture(0,0,2000,2000,"screen.bmp");
-        print("op.Capture ret:",ret);
-        r,x,y=self.op.FindPic(0,0,100,100,"test.png","000000",1.0,0);
-        print("op.FindPic:",r,x,y);
-        return 0;
-
-    def test_ocr(self):
-        s=self.op.OcrAuto(0,0,100,100,0.9);
-        print("ocr:",s);
-        s=self.op.OcrEx(0,0,100,100,"000000-020202",0.9);
-        print("OcrEx:",s);
-        s=self.op.OcrAutoFromFile("screen.bmp",0.95);
-        print("OcrAutoFromFile:",s);
-        return 0;
-    def test_clear(self):
-        self.op.UnBindWindow();
-
-
-def test_all():
-    demo=Demo();
-    demo.test_base();
-    demo.test_window_api();
-    if demo.test_bkmode() == 0:
-        return 0;
-    demo.test_bkmouse_bkkeypad();
-    demo.test_bkimage();
-    demo.test_ocr();
-    demo.test_clear();
-
-    return 0;
-
-#run all test
-print("test begin");
-test_all();
-print("test end");
-
-```
+示例中的图片请放到 `demo/assets/` 目录，或自行修改代码里的图片路径。

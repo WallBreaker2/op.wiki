@@ -2,9 +2,110 @@
 
 文字识别
 
-如果不设置字库，则使用 OCR HTTP 服务进行识别。当前默认后端为 Tesseract，默认地址为 `http://127.0.0.1:8080/api/v1/ocr`。
+OCR 有两条识别路径：
+
+- 点阵字库识别：调用 `SetDict/SetMemDict/AddDict` 加载字库后，`Ocr/OcrEx/FindStr` 等接口会使用本地点阵字库匹配。
+- OCR HTTP 服务识别：当前字库为空时，会访问独立 OCR 服务 [op_ocr_engine](https://github.com/WallBreaker2/op_ocr_engine)，适合不维护点阵字库的通用文字识别场景。
 
 ## OCR 服务模式
+
+### 使用场景
+
+OCR HTTP 服务是独立进程，不嵌入 `op_x86.dll/op_x64.dll` 内部。OP 负责截图或读取图片，然后把原始像素通过 HTTP 发送给服务端，服务端返回文字、坐标和置信度。
+
+适合使用 OCR 服务的场景：
+
+- 不想制作点阵字库，直接识别普通中文、英文或混合文本。
+- 字体、字号、抗锯齿、背景变化较多，点阵字库维护成本较高。
+- 需要识别整段文本、截图文字、UI 文案或图片文件中的文字。
+- 希望在 Tesseract 和 PaddleOCR 之间切换识别后端。
+
+适合使用点阵字库的场景：
+
+- 字体固定、颜色固定，追求更可控的识别结果。
+- 需要配合 `FindStr/FindStrEx` 做游戏或模拟器 UI 找字。
+- 已有 OP 或大漠文本点阵字库，需要本地快速匹配。
+
+### 启用条件
+
+当前字库为空时，以下接口会走 OCR HTTP 服务：
+
+- `Ocr`
+- `OcrEx`
+- `OcrAuto`
+- `OcrFromFile`
+- `OcrAutoFromFile`
+- `FindStr`
+- `FindStrEx`
+
+如果已经加载过点阵字库，OP 会优先使用本地点阵字库。需要切回 OCR 服务时，可以不调用 `SetDict/SetMemDict/AddDict`，或者清空当前字库：
+
+```python
+idx = op.GetNowDict()
+op.ClearDict(idx)
+```
+
+### 服务仓库
+
+独立 OCR 服务仓库：
+
+- [WallBreaker2/op_ocr_engine](https://github.com/WallBreaker2/op_ocr_engine)
+
+该仓库包含两类服务实现：
+
+- Tesseract 5 C++ HTTP 服务：默认端口 `8080`
+- PaddleOCR FastAPI 服务：默认端口 `8081`
+
+两类服务保持相同 HTTP 协议，OP 端只需要切换服务地址即可。
+
+### 服务协议
+
+服务端提供以下接口：
+
+| 方法 | 路径              | 说明     |
+| ---- | ----------------- | -------- |
+| GET  | `/health`         | 健康检查 |
+| GET  | `/api/v1/version` | 版本信息 |
+| POST | `/api/v1/ocr`     | OCR 识别 |
+
+`POST /api/v1/ocr` 的请求体为 JSON：
+
+```json
+{
+  "image": "<base64_of_raw_pixels>",
+  "width": 640,
+  "height": 480,
+  "bpp": 4
+}
+```
+
+字段说明：
+
+| 字段   | 说明                                    |
+| ------ | --------------------------------------- |
+| image  | 原始像素字节的 Base64 字符串            |
+| width  | 图像宽度                                |
+| height | 图像高度                                |
+| bpp    | 每像素字节数，支持 `1`、`3`、`4`        |
+
+注意：服务接收的是原始像素字节，不是 PNG/JPG/BMP 文件本体。通过 OP 的 `Ocr/OcrEx/OcrAutoFromFile` 等接口调用时，OP 会自动完成截图、读取图片、像素转换和 HTTP 请求。
+
+成功响应示例：
+
+```json
+{
+  "code": 0,
+  "results": [
+    {
+      "text": "你好",
+      "bbox": [10, 20, 120, 60],
+      "confidence": 91.2
+    }
+  ]
+}
+```
+
+OP 会读取 `results` 中的 `text`、`bbox` 和 `confidence`，并用接口参数 `sim` 过滤识别结果。
 
 ### 默认后端
 
@@ -12,15 +113,57 @@
 - 默认地址：`http://127.0.0.1:8080/api/v1/ocr`
 - PaddleOCR 推荐地址：`http://127.0.0.1:8081/api/v1/ocr`
 
-### 启动服务
+默认超时时间为 `3000ms`。
+
+### 启动 Tesseract 服务
+
+先构建 `op_ocr_engine`：
 
 ```bash
-# Tesseract HTTP 服务
-ocr_server.exe --datapath ./tessdata --lang chi_sim --port 8080
-
-# PaddleOCR HTTP 服务
-python -m py_paddle_server.app --host 127.0.0.1 --port 8081 --print-results
+cmake -S . -B build_service
+cmake --build build_service --config Release
 ```
+
+准备 `tessdata` 目录，并放入语言模型，例如中文简体模型 `chi_sim.traineddata`。
+
+```bash
+build_service/Release/ocr_server.exe --datapath tessdata --lang chi_sim --host 0.0.0.0 --port 8080
+```
+
+参数说明：
+
+- `--datapath`：Tesseract 模型目录。
+- `--lang`：语言模型名，中文简体常用 `chi_sim`。
+- `--host`：监听地址，默认 `0.0.0.0`。
+- `--port`：监听端口，默认 `8080`。
+
+### 启动 PaddleOCR 服务
+
+PaddleOCR 服务位于 `op_ocr_engine/py_paddle_server`。
+
+```bash
+pip install -r py_paddle_server/requirements.txt
+python -m py_paddle_server.app --host 0.0.0.0 --port 8081 --print-results
+```
+
+也可以使用 `uvicorn` 启动：
+
+```bash
+python -m uvicorn py_paddle_server.app:app --host 0.0.0.0 --port 8081
+```
+
+常用环境变量：
+
+| 环境变量             | 说明                     |
+| -------------------- | ------------------------ |
+| PADDLE_LANG          | 识别语言，默认 `ch`      |
+| PADDLE_USE_GPU       | 是否使用 GPU             |
+| PADDLE_USE_ANGLE_CLS | 是否开启方向分类         |
+| PADDLE_SHOW_LOG      | 是否打印 Paddle 日志     |
+| PADDLE_PRINT_RESULTS | 是否打印每次请求识别结果 |
+| PADDLE_DET_MODEL_DIR | 检测模型目录             |
+| PADDLE_REC_MODEL_DIR | 识别模型目录             |
+| PADDLE_CLS_MODEL_DIR | 方向分类模型目录         |
 
 ### 切换后端
 
@@ -34,6 +177,8 @@ python -m py_paddle_server.app --host 127.0.0.1 --port 8081 --print-results
   - `paddle`
 - 通过 `argv` 指定：
   - `--url=http://127.0.0.1:8081/api/v1/ocr --timeout=5000`
+
+如果只传服务根地址，例如 `http://127.0.0.1:8081`，OP 会自动补成 `http://127.0.0.1:8081/api/v1/ocr`。
 
 ### 环境变量
 
@@ -55,15 +200,30 @@ op.SetOcrEngine("paddle", "", "--timeout=5000")
 # 2) 或直接指定完整 URL
 # op.SetOcrEngine("http://127.0.0.1:8081/api/v1/ocr", "", "--timeout=5000")
 
+# 不加载点阵字库，或清空当前字库，才会使用 OCR HTTP 服务
+op.ClearDict(op.GetNowDict())
+
 text = op.OcrAutoFromFile("screen.bmp", 0.8)
 print(text)
 ```
 
 ## 接口目录
 
+- [SetOcrEngine](#setocrengine): 设置 OCR HTTP 引擎
 - [SetDict](#setdict): 设置字库
 - [SetMemDict](#setmemdict): 设置内存字库
 - [UseDict](#usedict): 选择字库
+- [GetDict](#getdict): 获取字库条目
+- [AddDict](#adddict): 添加字库条目
+- [SaveDict](#savedict): 保存字库
+- [ClearDict](#cleardict): 清空字库
+- [GetDictCount](#getdictcount): 获取字库条目数量
+- [GetNowDict](#getnowdict): 获取当前字库序号
+- [FetchWord](#fetchword): 从图像区域提取字库条目
+- [GetWordsNoDict](#getwordsnodict): 不依赖字库提取词块
+- [GetWordResultCount](#getwordresultcount): 获取词块结果数量
+- [GetWordResultPos](#getwordresultpos): 获取词块坐标
+- [GetWordResultStr](#getwordresultstr): 获取词块内容
 - [Ocr](#ocr-1): 文字识别
 - [OcrEx](#ocrex): 文字识别返回坐标
 - [OcrAuto](#ocrauto): 文字识别自动二值化
@@ -73,11 +233,55 @@ print(text)
 - [FindStrEx](#findstrex): 寻找文字
 - [FindLine](#findline): 寻找屏幕中的线
 
+## 字库格式说明
+
+OP 的点阵 OCR 支持两类字库输入：
+
+- OP 二进制字库：通常由 `SaveDict` 保存，`SetDict` 会优先按 OP 二进制 `.dict` 读取。
+- 大漠文本点阵字库：格式为 `点阵HEX$文本$左.右.数量$高度`，例如 `FFFFFFFFFF$字$0.0.10$11`。
+
+导入大漠文本字库时，OP 会在加载边界把大漠点阵转换成内部点阵格式；内部识别仍使用 OP 自己的匹配结构。需要注意的是，当前兼容解析按大漠默认点阵高度 `11` 切分点阵，最后一段“高度”会校验但不参与内部宽高计算。
+
+支持大漠文本格式的入口：
+
+- `SetDict(idx, file)`：文件入口，优先读取 OP 二进制字库，失败后按大漠文本字库逐行导入。
+- `SetMemDict(idx, data, size)`：内存文本字库入口，支持大漠文本格式，也支持 OP 文本单条格式。
+- `AddDict(idx, dict_info)`：单条字形入口，支持大漠文本格式，也支持 `FetchWord/GetDict` 返回的 OP 文本单条格式。
+
+当当前字库为空时，`Ocr/OcrEx/OcrAuto/OcrFromFile/OcrAutoFromFile` 会走 OCR HTTP 服务；当当前字库有内容时，会优先使用本地点阵字库识别。
+
 ## 接口方法
+
+### SetOcrEngine
+
+设置 OCR HTTP 引擎
+
+```c
+long SetOcrEngine(path_of_engine,dll_name,argv)
+```
+
+| 参数           | 类型   | 描述                                         |
+| -------------- | ------ | -------------------------------------------- |
+| path_of_engine | string | OCR 后端别名或 URL，可传 `tesseract`、`paddle` |
+| dll_name       | string | 兼容参数，也可以传 OCR URL                   |
+| argv           | string | 参数字符串，例如"--url=http://127.0.0.1:8081/api/v1/ocr --timeout=5000" |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.SetOcrEngine("paddle","","--timeout=5000")
+```
 
 ### SetDict
 
-设置字库文件(index：范围:0-9)不能超过 10 个字库
+设置字库文件(index：范围:0-9)不能超过 10 个字库。支持 OP 二进制字库和大漠文本点阵字库。
 
 ```c
 long SetDict(index,file)
@@ -86,7 +290,7 @@ long SetDict(index,file)
 | 参数  | 类型   | 描述                  |
 | ----- | ------ | --------------------- |
 | index | int    | 字库的序号,取值为 0-9 |
-| file  | string | 字库文件名            |
+| file  | string | 字库文件名，支持 OP `.dict` 或大漠文本字库 |
 
 **返回值**
 
@@ -101,11 +305,11 @@ long SetDict(index,file)
 op_ret = op.SetDict(0,"test.txt")
 ```
 
-注: 此函数速度很慢，全局初始化时调用一次即可，切换字库用 UseDict
+注: 此函数速度很慢，全局初始化时调用一次即可，切换字库用 UseDict。文件导入时会优先尝试 OP 二进制字库，失败后按大漠文本点阵字库逐行解析。
 
 ### SetMemDict
 
-设置内存字库文件
+设置内存字库文件，支持大漠文本点阵字库内容。
 
 ```c
 long SetMemDict(idx,data,size)
@@ -114,7 +318,7 @@ long SetMemDict(idx,data,size)
 | 参数  | 类型  | 描述         |
 | ----- | ----- | ------------ |
 | index | int   | 字库的序号   |
-| data  | bytes | 字库内容数据 |
+| data  | bytes | 字库内容数据，可为大漠文本字库内容 |
 | size  | int   | 字库大小     |
 
 **返回值**
@@ -158,6 +362,287 @@ op_ret = op.UseDict(1)
 ss = op.Ocr(0,0,2000,2000,"FFFFFF-000000",1.0)
 op_ret = op.UseDict(0)
 long UseDict(index)
+```
+
+### GetDict
+
+获取指定字库中的条目内容
+
+```c
+string GetDict(idx,font_index)
+```
+
+| 参数       | 类型 | 描述       |
+| ---------- | ---- | ---------- |
+| idx        | int  | 字库序号   |
+| font_index | int  | 条目序号   |
+
+**返回值**
+
+类型：`string`
+
+返回字库条目字符串，失败返回空字符串
+
+**示例**
+
+```c
+dict_info = op.GetDict(0,0)
+```
+
+### AddDict
+
+向指定字库添加一条字库信息。`dict_info` 可以是 `FetchWord/GetDict` 返回的 OP 文本单条格式，也可以是大漠文本点阵单条格式。
+
+```c
+long AddDict(idx,dict_info)
+```
+
+| 参数      | 类型   | 描述                       |
+| --------- | ------ | -------------------------- |
+| idx       | int    | 字库序号                   |
+| dict_info | string | 字库条目，可来自 FetchWord/GetDict，也可使用大漠文本格式 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.AddDict(0,"A$4,3,8$5E0E")
+```
+
+### SaveDict
+
+保存指定字库到文件
+
+```c
+long SaveDict(idx,file_name)
+```
+
+| 参数      | 类型   | 描述     |
+| --------- | ------ | -------- |
+| idx       | int    | 字库序号 |
+| file_name | string | 文件名   |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.SaveDict(0,"test.dict")
+```
+
+### ClearDict
+
+清空指定字库
+
+```c
+long ClearDict(idx)
+```
+
+| 参数 | 类型 | 描述     |
+| ---- | ---- | -------- |
+| idx  | int  | 字库序号 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.ClearDict(0)
+```
+
+### GetDictCount
+
+获取指定字库中的字符数量
+
+```c
+long GetDictCount(idx)
+```
+
+| 参数 | 类型 | 描述     |
+| ---- | ---- | -------- |
+| idx  | int  | 字库序号 |
+
+**返回值**
+
+类型：`int`
+
+返回字库条目数量
+
+**示例**
+
+```c
+count = op.GetDictCount(0)
+```
+
+### GetNowDict
+
+获取当前使用的字库序号
+
+```c
+long GetNowDict()
+```
+
+**返回值**
+
+类型：`int`
+
+返回当前字库序号
+
+**示例**
+
+```c
+idx = op.GetNowDict()
+```
+
+### FetchWord
+
+根据指定范围和颜色描述，提取字库条目信息
+
+```c
+string FetchWord(x1,y1,x2,y2,color,word)
+```
+
+| 参数  | 类型   | 描述                                                             |
+| ----- | ------ | ---------------------------------------------------------------- |
+| x1    | int    | 区域的左上 X 坐标                                                |
+| y1    | int    | 区域的左上 Y 坐标                                                |
+| x2    | int    | 区域的右下 X 坐标                                                |
+| y2    | int    | 区域的右下 Y 坐标                                                |
+| color | string | 颜色格式串，比如"FFFFFF-000000\|CCCCCC-000000"每种颜色用"\|"分割 |
+| word  | string | 字符名称                                                         |
+
+**返回值**
+
+类型：`string`
+
+返回可传给 AddDict 的字库条目，区域为空或失败时返回空字符串
+
+**示例**
+
+```c
+dict_info = op.FetchWord(0,0,20,20,"000000-000000","A")
+op.AddDict(0,dict_info)
+```
+
+### GetWordsNoDict
+
+不依赖字库，识别指定范围内所有满足颜色条件的词块位置和点阵信息
+
+```c
+string GetWordsNoDict(x1,y1,x2,y2,color)
+```
+
+| 参数  | 类型   | 描述                                                             |
+| ----- | ------ | ---------------------------------------------------------------- |
+| x1    | int    | 区域的左上 X 坐标                                                |
+| y1    | int    | 区域的左上 Y 坐标                                                |
+| x2    | int    | 区域的右下 X 坐标                                                |
+| y2    | int    | 区域的右下 Y 坐标                                                |
+| color | string | 颜色格式串，比如"FFFFFF-000000\|CCCCCC-000000"每种颜色用"\|"分割 |
+
+**返回值**
+
+类型：`string`
+
+返回格式为 `x,y-word/x,y-word/`
+
+**示例**
+
+```c
+result = op.GetWordsNoDict(0,0,200,200,"ffffff-000000")
+```
+
+### GetWordResultCount
+
+获取 GetWordsNoDict 结果中的词块数量
+
+```c
+long GetWordResultCount(result)
+```
+
+| 参数   | 类型   | 描述                       |
+| ------ | ------ | -------------------------- |
+| result | string | GetWordsNoDict 返回的字符串 |
+
+**返回值**
+
+类型：`int`
+
+返回词块数量
+
+**示例**
+
+```c
+count = op.GetWordResultCount(result)
+```
+
+### GetWordResultPos
+
+获取 GetWordsNoDict 结果中指定词块的坐标
+
+```c
+long GetWordResultPos(result,index,x,y)
+```
+
+| 参数   | 类型   | 描述                  |
+| ------ | ------ | --------------------- |
+| result | string | GetWordsNoDict 返回值 |
+| index  | int    | 词块序号，从 0 开始   |
+| x      | int\*  | 变参指针: 返回 X 坐标 |
+| y      | int\*  | 变参指针: 返回 Y 坐标 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.GetWordResultPos(result,0,&x,&y)
+```
+
+### GetWordResultStr
+
+获取 GetWordsNoDict 结果中指定词块的内容
+
+```c
+string GetWordResultStr(result,index)
+```
+
+| 参数   | 类型   | 描述                  |
+| ------ | ------ | --------------------- |
+| result | string | GetWordsNoDict 返回值 |
+| index  | int    | 词块序号，从 0 开始   |
+
+**返回值**
+
+类型：`string`
+
+返回词块内容，失败返回空字符串
+
+**示例**
+
+```c
+word = op.GetWordResultStr(result,0)
 ```
 
 ### Ocr

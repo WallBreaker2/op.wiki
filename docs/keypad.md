@@ -12,6 +12,7 @@
 - [WaitKey](#waitkey): 等待指定的按键按下
 - [KeyPress](#keypress): 按住指定的虚拟键码
 - [KeyPressChar](#keypresschar): 按住指定的按键名称
+- [KeyPressStr](#keypressstr): 按顺序输入字符串
 - [SetKeypadDelay](#setkeypaddelay): 设置按键时,键盘按下和弹起的时间间隔
 
 ## 接口方法
@@ -229,6 +230,32 @@ op.KeyPressChar("a")
 op.KeyPressChar("B")
 ```
 
+### KeyPressStr
+
+按顺序输入字符串
+
+```c
+long KeyPressStr(key_str,delay)
+```
+
+| 参数    | 类型   | 描述                                   |
+| ------- | ------ | -------------------------------------- |
+| key_str | string | 要输入的字符串                         |
+| delay   | int    | 每个字符之间的延迟时间，单位通常为毫秒 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.KeyPressStr("hello",50)
+```
+
 ### SetKeypadDelay
 
 该函数旨在设置按键时，键盘按下和弹起之间的时间间隔。
@@ -239,13 +266,12 @@ long SetKeypadDelay(type,delay)
 
 | 参数  | 类型   | 描述                                                             |
 | ----- | ------ | ---------------------------------------------------------------- |
-| type  | string | 键盘类型，取值： "normal" \| "normal2" \| "windows" \| "dx"      |
-|       |
+| type  | string | 键盘类型，取值： "normal" \| "normal.hd" \| "windows" \| "dx"   |
 | delay | int    | 指定键盘按下和弹起之间的时间间隔，单位通常为毫秒（milliseconds） |
 
 当取值为"normal",默认为: 30ms
 
-当取值为"normal2",默认为: 30ms
+当取值为"normal.hd",默认为: 30ms
 
 当取值为"windows",默认为: 10ms
 

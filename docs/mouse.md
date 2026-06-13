@@ -20,6 +20,7 @@
 - [RightUp](#rightup): 弹起鼠标右键
 - [WheelDown](#wheeldown): 滚轮向下滚
 - [WheelUp](#wheelup): 滚轮向上滚
+- [GetCursorShape](#getcursorshape): 获取当前鼠标形状特征
 - [SetMouseDelay](#setmousedelay): 设置鼠标单击或者双击时,鼠标按下和弹起的时间间隔
 
 ## 接口方法
@@ -132,7 +133,7 @@ string MoveToEx(x,y,w,h)
 op.MoveToEx(100,100,10,10)
 ```
 
-注: 此函数的意思是移动鼠标到指定的范围(x,y,x+w,y+h)内的任意随机一点
+注: 此函数的意思是移动鼠标到指定的范围(x,y,x+w,y+h)内的任意随机一点。w 或 h 可以为负数，此时随机范围会向 x 或 y 的反方向展开。
 
 ### LeftClick
 
@@ -346,7 +347,7 @@ op.RightUp()
 
 ### WheelDown
 
-滚轮向下滚
+滚轮向上滚
 
 ```c
 long WheelDown()
@@ -384,6 +385,26 @@ long WheelUp()
 
 ```c
 op.WheelUp()
+```
+
+### GetCursorShape
+
+获取当前鼠标形状特征
+
+```c
+string GetCursorShape()
+```
+
+**返回值**
+
+类型：`string`
+
+返回当前鼠标形状的特征字符串，获取失败返回空字符串
+
+**示例**
+
+```c
+shape = op.GetCursorShape()
 ```
 
 ### SetMouseDelay

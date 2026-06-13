@@ -15,7 +15,7 @@ op.opsoft
 - [InjectDll](#injectdll): 注入 DLL
 - [EnablePicCache](#enablepiccache): 是否启用图片缓存机制
 - [CapturePre](#capturepre): 取上次操作的图色区域
-- [SetScreenDataMode](#setscreendatamode): 设置屏幕数据模式
+- [SetScreenDataMode](#setscreendatamode): 设置屏幕数据模式，**未导出 COM**
 
 ## 接口方法
 
@@ -248,7 +248,7 @@ op.CapturePre("screen.bmp")
 
 ### SetScreenDataMode
 
-设置屏幕数据模式
+设置屏幕数据模式，当前未导出到 COM 库
 
 ```c
 long SetScreenDataMode(mode)

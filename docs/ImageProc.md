@@ -16,6 +16,8 @@
 - [FindColorBlock](#findcolorblock): 查找指定区域内的颜色块
 - [FindColorBlockEx](#findcolorblockex): 查找指定区域内的所有颜色块
 - [GetColor](#getcolor): 获取指定坐标的颜色
+- [GetColorNum](#getcolornum): 统计指定区域内匹配颜色的像素数量
+- [GetPicSize](#getpicsize): 获取图片宽高
 - [SetDisplayInput](#setdisplayinput): 设置图像输入方式
 - [LoadPic](#loadpic): 预加载图片
 - [FreePic](#freepic): 释放图片
@@ -470,6 +472,63 @@ If color = "ffffff" Then
 End If
 ```
 
+### GetColorNum
+
+统计指定区域内匹配颜色的像素数量
+
+```c
+long GetColorNum(x1,y1,x2,y2,color,sim)
+```
+
+| 参数  | 类型   | 描述                                                             |
+| ----- | ------ | ---------------------------------------------------------------- |
+| x1    | int    | 区域的左上 X 坐标                                                |
+| y1    | int    | 区域的左上 Y 坐标                                                |
+| x2    | int    | 区域的右下 X 坐标                                                |
+| y2    | int    | 区域的右下 Y 坐标                                                |
+| color | string | 颜色格式串，比如"FFFFFF-000000\|CCCCCC-000000"每种颜色用"\|"分割 |
+| sim   | double | 相似度,取值范围 0.1-1.0                                          |
+
+**返回值**
+
+类型：`int`
+
+返回匹配到的颜色像素数量
+
+**示例**
+
+```c
+num = op.GetColorNum(0,0,200,200,"ffffff-101010",0.9)
+```
+
+### GetPicSize
+
+获取图片宽高
+
+```c
+long GetPicSize(pic_name,width,height)
+```
+
+| 参数     | 类型   | 描述                 |
+| -------- | ------ | -------------------- |
+| pic_name | string | 图片文件名           |
+| width    | int\*  | 变参指针: 返回图片宽 |
+| height   | int\*  | 变参指针: 返回图片高 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+var w,h int
+op.GetPicSize("test.bmp",&w,&h)
+```
+
 ### SetDisplayInput
 
 设置图像输入方式，默认窗口截图
@@ -488,7 +547,7 @@ long SetDisplayInput(mode)
 | ------ | ------------------------------------------------------------------------------------------------------------------ |
 | screen | 默认的模式，表示使用显示器或者后台窗口                                                                             |
 | pic    | 指定输入模式为指定的图片,可以是相对路径,相对于 SetPath 的路径：pic:test.bmp,也可以是绝对路径: pic:d:\test\test.bmp |
-| mem    | 指定输入模式为指定的图片,此图片在内存当中，格式：mem:addr 例如：mem:1230434                                        |
+| mem    | 指定输入模式为内存图片，格式见下方说明                                                                               |
 
 > pic
 
@@ -500,11 +559,16 @@ long SetDisplayInput(mode)
 
 > mem
 
-指定输入模式为指定的图片,此图片在内存当中. addr 为图像内存地址
+指定输入模式为指定的图片,此图片在内存当中。
+
+- `mem:<ptr>`：ptr 指向 BMP 内存，兼容历史行为。
+- `mem:<ptr>,<w>,<h>,<fmt>`：ptr 指向原始像素内存，fmt 支持 `bgra` 或 `bgr`，默认 `bgra`。
 
 如果使用了这个模式，则所有和图色相关的函数,均视为对此图片进行处理.
 
 比如文字识别 查找图片 颜色 等等一切图色函数.
+
+注意：OpenCV/Numpy 的原始像素内存必须使用完整的 `mem:<ptr>,<w>,<h>,<fmt>` 形式。裸 `mem:<ptr>` 会按 BMP 内存解析。
 
 **返回值**
 
@@ -531,6 +595,9 @@ op_ret = op.SetDisplayInput("pic:test.bmp")
 
 // 设置为图片模式,图片从内存中获取
 op_ret = op.SetDisplayInput("mem:1230434")
+
+// 设置为原始 BGR 像素内存
+op_ret = op.SetDisplayInput("mem:1230434,1920,1080,bgr")
 ```
 
 ### LoadPic

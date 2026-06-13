@@ -17,26 +17,30 @@ op 插件在 2019 年时开始开发，一直在更新中
 
 ## 文档目录
 
-- [Quickstart](./quickstart): 快速入门
-- [Install](./install): 插件注册、免注册
-- [Base](./base)：基本设置, 比如:全局路径
-- [Background](./background): 窗口绑定相关
-- [Window](./window) ：窗口查询、遍历、发送字符等窗口操作
-- [Moose](./mouse)：鼠标操作
-- [keypad](./keypad)：键盘操作
-- [Ocr](./ocr)：设置字库、OCR 服务切换、文字识别
-- [Image Proc](./ImageProc): 找色、找图等函数
-- [Algorithm](./algorithm): 常用的算法，例如 A 星算法
-- [Memory](./memory): 内存相关操作
-- [System](./system)：系统命令
+- [Quickstart](./docs/quickstart): 快速入门
+- [Install](./docs/install): 插件注册、免注册
+- [Base](./docs/base): 基本设置，比如全局路径
+- [Background](./docs/background): 窗口绑定相关
+- [Window](./docs/window): 窗口查询、遍历、发送字符等窗口操作
+- [Mouse](./docs/mouse): 鼠标操作
+- [Keypad](./docs/keypad): 键盘操作
+- [OCR](./docs/ocr): 设置字库、OCR 服务切换、文字识别
+- [Image Proc](./docs/ImageProc): 找色、找图等函数
+- [OpenCV](./docs/opencv): OpenCV 图像处理和模板匹配
+- [Algorithm](./docs/algorithm): 常用算法，例如 A 星算法
+- [Memory](./docs/memory): 内存相关操作
+- [System](./docs/system): 系统命令
 
 ## Demo
 
-- [C++](./c++)
-- [c#](./cs)
-- [Lua](./lua)
-- [Golang](./golang)
-- [Python](./python)
+- [C++](./c--)
+- [C#](./demo/cs)
+- [Lua](./demo/lua)
+- [Golang](./demo/golang)
+- [Rust](./demo/rust)
+- [Node.js](./demo/node)
+- [Java](./demo/java)
+- [Python](./demo/python)
 
 ## 下载
 
@@ -46,4 +50,4 @@ op 插件在 2019 年时开始开发，一直在更新中
 
 ## 常见问题
 
-- [QA](./qa)
+- [QA](./QA)
