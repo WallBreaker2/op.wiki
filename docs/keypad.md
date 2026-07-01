@@ -256,6 +256,8 @@ long KeyPressStr(key_str,delay)
 op.KeyPressStr("hello",50)
 ```
 
+说明：在 `windows` 和 `dx` 后台模式下，`KeyPressStr` 会按字符发送文本。中文、日文等 Unicode 字符不需要拆成虚拟键码；目标窗口是否接收，仍取决于它是否处理文本消息。
+
 ### SetKeypadDelay
 
 该函数旨在设置按键时，键盘按下和弹起之间的时间间隔。
@@ -289,6 +291,19 @@ long SetKeypadDelay(type,delay)
 ```c
 op.SetKeypadDelay("dx",1000)
 ```
+
+### 后台键盘模式说明
+
+`BindWindow` 的 `keypad` 参数目前支持：
+
+| 值        | 说明                                     |
+| --------- | ---------------------------------------- |
+| normal    | 使用系统前台键盘输入                     |
+| normal.hd | 使用扫描码方式发送，适合部分前台程序     |
+| windows   | 使用窗口消息发送后台按键                 |
+| dx        | 使用注入 hook 发送后台按键和字符消息     |
+
+如果目标程序是普通编辑框，`windows` 通常更直接。如果目标程序读取 DirectInput、Raw Input 或自己的键盘状态，`dx` 可能更合适。两者都不是万能模式，游戏和带保护的程序可能会忽略这些输入。
 
 ## KeyCode
 

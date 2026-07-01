@@ -33,6 +33,7 @@ long BindWindow(hwnd,display,mouse,keypad,mode)
 | 值          | 描述                                                     |
 | ----------- | -------------------------------------------------------- |
 | normal      | 正常模式,平常我们用的前台截屏模式                        |
+| normal.auto | 自动选择普通窗口截图方式，优先使用更合适的后台截图后端    |
 | normal.dxgi | dxgi 截图模式，这个速度更快，更省 CPU                    |
 | normal.wgc  | wgc 截图模式，支持 Windows 10 1903 及以上版本            |
 | gdi         | gdi 模式,用于窗口采用 GDI 方式刷新时,此模式占用 CPU 较大 |
@@ -57,6 +58,8 @@ long BindWindow(hwnd,display,mouse,keypad,mode)
 | windows   | Windows 模式,采取模拟 windows 消息方式 |
 | dx        | dx 模式                                |
 
+`dx` 鼠标模式会向目标窗口注入输入 hook，适合部分 DirectInput / Raw Input 场景。目标程序如果做了更严格的输入过滤，仍然可能无法响应。
+
 **keypad**
 
 | 值        | 描述                                   |
@@ -65,6 +68,8 @@ long BindWindow(hwnd,display,mouse,keypad,mode)
 | normal.hd | 硬件按键模式                           |
 | windows   | Windows 模式,采取模拟 windows 消息方式 |
 | dx        | dx 模式                                |
+
+`dx` 键盘模式和 `dx` 鼠标模式共用同一套输入 hook。它可以补充 `windows` 模式无法触达的一些后台输入场景，但不等同于真实硬件输入。
 
 **返回值**
 
@@ -84,7 +89,9 @@ op_ret = op.BindWindow(hwnd,"gdi","normal","normal",1)
 ```
 
 ### BindWindowEx
+
 扩展绑定接口，用于显示窗口和输入窗口不是同一个句柄的场景，取值与上述相同。
+
 ```c
 long BindWindowEx(display_hwnd,input_hwnd,display,mouse,keypad,mode)
 ```
@@ -104,6 +111,15 @@ long BindWindowEx(display_hwnd,input_hwnd,display,mouse,keypad,mode)
 
 * 0: 失败
 * 1: 成功
+
+**示例**
+
+```c
+// 截图取父窗口，输入发给子窗口
+op_ret = op.BindWindowEx(parent_hwnd,child_hwnd,"normal","windows","windows",0)
+```
+
+说明：`BindWindow` 等同于显示窗口和输入窗口都传同一个句柄。遇到嵌套窗口、模拟器、浏览器控件时，如果截图区域和实际接收键鼠的窗口不是同一个，可以使用 `BindWindowEx` 分开指定。
 
 
 ### UnBindWindow

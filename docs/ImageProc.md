@@ -23,7 +23,7 @@
 - [FreePic](#freepic): 释放图片
 - [GetScreenData](#getscreendata): 获取指定区域的图像数据
 - [GetScreenDataBmp](#getscreendatabmp): 获取指定区域的图像
-- [GetScreenFrameInfo](#getscreenframeinfo): 获取屏幕帧信息，**未导出 COM**
+- [GetScreenFrameInfo](#getscreenframeinfo): 获取屏幕帧信息
 - [MatchPicName](#matchpicname): 使用通配符并获取文件集合
 
 ## 接口方法
@@ -746,7 +746,7 @@ op.GetScreenDataBmp(0, 0, 2000,2000,&data,&size)
 
 ### GetScreenFrameInfo
 
-获取屏幕帧信息,刚方法未导出到 com 库
+获取屏幕帧信息
 
 ```c
 void GetScreenFrameInfo(long* frame_id, long* time);
@@ -759,15 +759,19 @@ void GetScreenFrameInfo(long* frame_id, long* time);
 
 **返回值**
 
-类型：`int`
+无。`frame_id` 和 `time` 通过参数返回。
 
-- 0：失败
-- 1：成功
+**说明**
+
+`frame_id` 表示当前截图后端的帧序号，`time` 表示对应时间戳。这个接口主要用于判断截图内容是否刷新，常见于 DXGI、WGC 等连续帧场景。
 
 **示例**
 
 ```c
-无
+var frame_id int
+var time int
+
+op.GetScreenFrameInfo(&frame_id,&time)
 ```
 
 ### MatchPicName

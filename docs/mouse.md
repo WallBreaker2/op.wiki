@@ -13,11 +13,23 @@
 - [LeftDown](#leftdown): 按住鼠标左键
 - [LeftUp](#leftup): 弹起鼠标左键
 - [MiddleClick](#middleclick): 按下鼠标中键
+- [MiddleDoubleClick](#middledoubleclick): 双击鼠标中键
 - [MiddleDown](#middledown): 按住鼠标中键
 - [MiddleUp](#middleup): 弹起鼠标中键
 - [RightClick](#rightclick): 按下鼠标右键
+- [RightDoubleClick](#rightdoubleclick): 双击鼠标右键
 - [RightDown](#rightdown): 按住鼠标右键
 - [RightUp](#rightup): 弹起鼠标右键
+- [XButton1Click](#xbutton1click): 按下鼠标侧键 1
+- [XButton1DoubleClick](#xbutton1doubleclick): 双击鼠标侧键 1
+- [XButton1Down](#xbutton1down): 按住鼠标侧键 1
+- [XButton1Up](#xbutton1up): 弹起鼠标侧键 1
+- [XButton2Click](#xbutton2click): 按下鼠标侧键 2
+- [XButton2DoubleClick](#xbutton2doubleclick): 双击鼠标侧键 2
+- [XButton2Down](#xbutton2down): 按住鼠标侧键 2
+- [XButton2Up](#xbutton2up): 弹起鼠标侧键 2
+- [Wheel](#wheel): 垂直滚轮滚动指定距离
+- [HWheel](#hwheel): 水平滚轮滚动指定距离
 - [WheelDown](#wheeldown): 滚轮向下滚
 - [WheelUp](#wheelup): 滚轮向上滚
 - [GetCursorShape](#getcursorshape): 获取当前鼠标形状特征
@@ -240,6 +252,27 @@ long MiddleClick()
 op.MiddleClick()
 ```
 
+### MiddleDoubleClick
+
+双击鼠标中键
+
+```c
+long MiddleDoubleClick()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.MiddleDoubleClick()
+```
+
 ### MiddleDown
 
 按住鼠标中键
@@ -303,6 +336,27 @@ long RightClick()
 op.RightClick()
 ```
 
+### RightDoubleClick
+
+双击鼠标右键
+
+```c
+long RightDoubleClick()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.RightDoubleClick()
+```
+
 ### RightDown
 
 按住鼠标右键
@@ -345,9 +399,229 @@ long RightUp()
 op.RightUp()
 ```
 
+### XButton1Click
+
+按下鼠标侧键 1
+
+```c
+long XButton1Click()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.XButton1Click()
+```
+
+### XButton1DoubleClick
+
+双击鼠标侧键 1
+
+```c
+long XButton1DoubleClick()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.XButton1DoubleClick()
+```
+
+### XButton1Down
+
+按住鼠标侧键 1
+
+```c
+long XButton1Down()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.XButton1Down()
+```
+
+### XButton1Up
+
+弹起鼠标侧键 1
+
+```c
+long XButton1Up()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.XButton1Up()
+```
+
+### XButton2Click
+
+按下鼠标侧键 2
+
+```c
+long XButton2Click()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.XButton2Click()
+```
+
+### XButton2DoubleClick
+
+双击鼠标侧键 2
+
+```c
+long XButton2DoubleClick()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.XButton2DoubleClick()
+```
+
+### XButton2Down
+
+按住鼠标侧键 2
+
+```c
+long XButton2Down()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.XButton2Down()
+```
+
+### XButton2Up
+
+弹起鼠标侧键 2
+
+```c
+long XButton2Up()
+```
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.XButton2Up()
+```
+
+### Wheel
+
+垂直滚轮滚动指定距离
+
+```c
+long Wheel(delta)
+```
+
+| 参数  | 类型 | 描述                                         |
+| ----- | ---- | -------------------------------------------- |
+| delta | int  | 滚动距离。正数向上，负数向下，120 为一格滚轮 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.Wheel(120)
+op.Wheel(-120)
+```
+
+### HWheel
+
+水平滚轮滚动指定距离
+
+```c
+long HWheel(delta)
+```
+
+| 参数  | 类型 | 描述                                             |
+| ----- | ---- | ------------------------------------------------ |
+| delta | int  | 滚动距离。正数向右，负数向左，120 为一格滚轮距离 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.HWheel(120)
+op.HWheel(-120)
+```
+
 ### WheelDown
 
-滚轮向上滚
+滚轮向下滚
 
 ```c
 long WheelDown()
@@ -368,7 +642,7 @@ op.WheelDown()
 
 ### WheelUp
 
-滚轮向下滚
+滚轮向上滚
 
 ```c
 long WheelUp()

@@ -207,9 +207,65 @@ text = op.OcrAutoFromFile("screen.bmp", 0.8)
 print(text)
 ```
 
+## YOLO HTTP 检测
+
+YOLO 检测也走独立 HTTP 服务。OP 负责截图、读取图片和发送原始像素，模型加载和推理由外部服务完成。
+
+默认地址为 `http://127.0.0.1:8090/api/v1/detect`。`SetYoloEngine` 可以传完整 URL，也可以传基础地址，例如 `http://127.0.0.1:8090`，OP 会自动补全 `/api/v1/detect`。
+
+支持的后端别名：
+
+- `yolo`
+- `yolo11`
+- `yolov11`
+- `yolo_http`
+- `yolo_server`
+
+环境变量：
+
+- `OP_YOLO_URL`：显式指定 YOLO 服务地址
+- `OP_YOLO_BACKEND`：指定后端别名
+- `OP_YOLO_TIMEOUT_MS`：指定请求超时，单位毫秒
+
+请求体使用原始像素的 Base64，不是图片文件本体：
+
+```json
+{
+  "image": "<base64_of_raw_pixels>",
+  "width": 800,
+  "height": 600,
+  "bpp": 4,
+  "conf": 0.25,
+  "iou": 0.45
+}
+```
+
+服务返回示例：
+
+```json
+{
+  "code": 0,
+  "results": [
+    {
+      "class_id": 0,
+      "label": "button",
+      "bbox": [10, 20, 100, 120],
+      "confidence": 0.95
+    }
+  ]
+}
+```
+
+类名字段兼容 `label`、`class_name`、`name`，类别 ID 字段兼容 `class_id`、`cls`，置信度字段兼容 `confidence`、`conf`。
+
+`YoloDetect` 返回的坐标会转换为屏幕或绑定窗口区域坐标；`YoloDetectFromFile` 返回图片文件内坐标。
+
 ## 接口目录
 
 - [SetOcrEngine](#setocrengine): 设置 OCR HTTP 引擎
+- [SetYoloEngine](#setyoloengine): 设置 YOLO HTTP 引擎
+- [YoloDetect](#yolodetect): 检测屏幕区域中的目标
+- [YoloDetectFromFile](#yolodetectfromfile): 检测图片文件中的目标
 - [SetDict](#setdict): 设置字库
 - [SetMemDict](#setmemdict): 设置内存字库
 - [UseDict](#usedict): 选择字库
@@ -277,6 +333,92 @@ long SetOcrEngine(path_of_engine,dll_name,argv)
 
 ```c
 op.SetOcrEngine("paddle","","--timeout=5000")
+```
+
+### SetYoloEngine
+
+设置 YOLO HTTP 引擎
+
+```c
+long SetYoloEngine(path_of_engine,dll_name,argv)
+```
+
+| 参数           | 类型   | 描述                                             |
+| -------------- | ------ | ------------------------------------------------ |
+| path_of_engine | string | YOLO 后端别名或 URL，可传 `yolo`、`yolo11` 等     |
+| dll_name       | string | 兼容参数，也可以传 YOLO URL                      |
+| argv           | string | 参数字符串，支持 `--url=` 和 `--timeout=`        |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.SetYoloEngine("http://127.0.0.1:8090","","--timeout=5000")
+```
+
+### YoloDetect
+
+检测屏幕区域中的目标
+
+```c
+long YoloDetect(x1,y1,x2,y2,conf,iou,retjson)
+```
+
+| 参数    | 类型    | 描述                      |
+| ------- | ------- | ------------------------- |
+| x1      | int     | 区域的左上 X 坐标         |
+| y1      | int     | 区域的左上 Y 坐标         |
+| x2      | int     | 区域的右下 X 坐标         |
+| y2      | int     | 区域的右下 Y 坐标         |
+| conf    | double  | 置信度阈值                |
+| iou     | double  | NMS 的 IOU 阈值           |
+| retjson | string* | 返回检测结果 JSON 字符串  |
+
+**返回值**
+
+类型：`int`
+
+返回检测到的目标数量。请求失败、未绑定截图或检测失败时返回 0，`retjson` 为空。
+
+**示例**
+
+```c
+var retjson string
+count = op.YoloDetect(0,0,800,600,0.25,0.45,&retjson)
+```
+
+### YoloDetectFromFile
+
+检测图片文件中的目标
+
+```c
+long YoloDetectFromFile(file_name,conf,iou,retjson)
+```
+
+| 参数      | 类型    | 描述                     |
+| --------- | ------- | ------------------------ |
+| file_name | string  | 图片文件名               |
+| conf      | double  | 置信度阈值               |
+| iou       | double  | NMS 的 IOU 阈值          |
+| retjson   | string* | 返回检测结果 JSON 字符串 |
+
+**返回值**
+
+类型：`int`
+
+返回检测到的目标数量。文件不存在、请求失败或检测失败时返回 0，`retjson` 为空。
+
+**示例**
+
+```c
+var retjson string
+count = op.YoloDetectFromFile("screen.bmp",0.25,0.45,&retjson)
 ```
 
 ### SetDict
