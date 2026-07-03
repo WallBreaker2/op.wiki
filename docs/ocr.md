@@ -314,7 +314,7 @@ OP 的点阵 OCR 支持两类字库输入：
 支持大漠文本格式的入口：
 
 - `SetDict(idx, file)`：文件入口，优先读取 OP 二进制字库，失败后按大漠文本字库逐行导入。
-- `SetMemDict(idx, data, size)`：内存文本字库入口，支持大漠文本格式，也支持 OP 文本单条格式。
+- `SetMemDict(idx, data)`：内存字库入口，支持 OP 二进制 `.dict` 字节、大漠文本格式，也支持 OP 文本单条格式。
 - `AddDict(idx, dict_info)`：单条字形入口，支持大漠文本格式，也支持 `FetchWord/GetDict` 返回的 OP 文本单条格式。
 
 当当前字库为空时，`Ocr/OcrEx/OcrAuto/OcrFromFile/OcrAutoFromFile` 会走 OCR HTTP 服务；当当前字库有内容时，会优先使用本地点阵字库识别。
@@ -436,7 +436,7 @@ count = op.YoloDetectFromFile("screen.bmp",0.25,0.45,&retjson)
 
 ### SetDict
 
-加载文件字库到指定槽位。`index` 范围为 0-9，最多 10 个槽位。支持 OP 二进制字库和大漠文本点阵字库。
+加载文件字库到指定槽位。`index` 范围为 0-99，最多 100 个槽位。支持 OP 二进制字库和大漠文本点阵字库。
 
 ```c
 long SetDict(index,file)
@@ -444,7 +444,7 @@ long SetDict(index,file)
 
 | 参数  | 类型   | 描述                  |
 | ----- | ------ | --------------------- |
-| index | int    | 字库的序号,取值为 0-9 |
+| index | int    | 字库的序号，取值为 0-99 |
 | file  | string | 字库文件名，支持 OP `.dict` 或大漠文本字库 |
 
 **返回值**
@@ -460,21 +460,22 @@ long SetDict(index,file)
 op_ret = op.SetDict(0,"test.txt")
 ```
 
-注：`SetDict` 加载的是文件字库，会写入进程级共享槽。多个 OP 对象使用同一个 `index` 时，可以复用这份文件字库；切换当前使用的槽位请调用 `UseDict`。文件导入时会优先尝试 OP 二进制字库，失败后按大漠文本点阵字库逐行解析。
+注：`SetDict` 加载的是文件字库，会写入进程级共享槽。多个 OP 对象使用同一个 `index` 时，可以复用这份文件字库；切换当前使用的槽位请调用 `UseDict`。文件导入时会优先按 OP 二进制字库读取，失败后按大漠文本点阵字库逐行解析。
 
 ### SetMemDict
 
-把内存中的字库内容加载到指定槽位。该槽位会变成当前对象的私有字库，不影响其它 OP 对象。
+把内存中的字库内容加载到指定槽位。该槽位会写入进程级共享字库，多个 OP 对象使用同一个 `index` 时可以直接复用。
 
 ```c
-long SetMemDict(idx,data,size)
+long SetMemDict(idx,data)
 ```
 
-| 参数  | 类型  | 描述         |
-| ----- | ----- | ------------ |
-| index | int   | 字库的序号，取值为 0-9 |
-| data  | bytes | 字库内容数据，可为大漠文本字库内容 |
-| size  | int   | 字库大小     |
+| 参数  | 类型  | 描述 |
+| ----- | ----- | ---- |
+| index | int   | 字库的序号，取值为 0-99 |
+| data  | bytes | 字库内容数据，可为 OP `.dict` 文件字节、大漠文本字库内容或 OP 文本条目 |
+
+注：C/C++ 原始指针接口为 `SetMemDict(idx,data,size)`，需要额外传入字库字节数。Go、Python、COM 等绑定会自动取字节数组长度，不需要传 `size`。
 
 **返回值**
 
@@ -486,14 +487,14 @@ long SetMemDict(idx,data,size)
 **示例**
 
 ```go
-// 该代码为golang示例
-str := []byte("FFFFFFFFFF$这是不正确的字库数据,用于测试$0.0.3312$36")
-op.SetMemDict(1, str, len(str))
+// Go 示例：从内存加载字库文件
+data, _ := os.ReadFile("test.dict")
+op.SetMemDict(1, data)
 ```
 
 ### UseDict
 
-选择当前使用的字库槽位，`index` 范围为 0-9。
+选择当前使用的字库槽位，`index` 范围为 0-99。
 
 ```c
 long UseDict(index)
