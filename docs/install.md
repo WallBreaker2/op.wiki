@@ -2,13 +2,13 @@
 
 ## 下载
 
-插件和配套工具可在这里获得 [Github](https://github.com/WallBreaker2/op/releases)
+插件和配套工具可在这里获得：[GitHub Releases](https://github.com/WallBreaker2/op/releases)
 
 ## 注册
 
 ### 手动注册
 
-把注册插件到系统
+把插件注册到系统
 
 把下载下来的插件解压后，选中文件目录中的：`install.bat`右击**以管理员的身份运行**
 
@@ -83,7 +83,7 @@ if result != 1:
 # 创建对象
 op = Dispatch("op.opsoft")
 
-# print version of op 打印op插件的版本
+# 打印 op 插件的版本
 print(op.Ver())
 
 ```

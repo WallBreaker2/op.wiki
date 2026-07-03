@@ -275,7 +275,20 @@ YOLO 检测也走独立 HTTP 服务。OP 负责截图、读取图片和发送原
 - [ClearDict](#cleardict): 清空字库
 - [GetDictCount](#getdictcount): 获取字库条目数量
 - [GetNowDict](#getnowdict): 获取当前字库序号
+- [SetBinaryPreprocess](#setbinarypreprocess): 设置点阵二值图预处理参数
+- [GetBinaryPreprocess](#getbinarypreprocess): 获取点阵二值图预处理参数
 - [FetchWord](#fetchword): 从图像区域提取字库条目
+- [FetchWordEx](#fetchwordex): 按相似度提取单个点阵字
+- [ExtractWordRects](#extractwordrects): 自动切出点阵字块
+- [ExtractWordRectsEx](#extractwordrectsex): 按宽高和边距自动切字
+- [FetchWords](#fetchwords): 自动切字并生成多条字库
+- [FetchWordsEx](#fetchwordsex): 使用细化参数批量生成字库
+- [FetchWordsByRects](#fetchwordsbyrects): 按指定字块生成字库
+- [GetBinaryPreview](#getbinarypreview): 预览区域二值图
+- [GetWordPreview](#getwordpreview): 预览单条字库点阵
+- [CheckWordDict](#checkworddict): 检查字库文本
+- [NormalizeWordDict](#normalizeworddict): 规范化字库文本
+- [RenameWordDict](#renameworddict): 批量重命名字库条目
 - [GetWordsNoDict](#getwordsnodict): 不依赖字库提取词块
 - [GetWordResultCount](#getwordresultcount): 获取词块结果数量
 - [GetWordResultPos](#getwordresultpos): 获取词块坐标
@@ -423,7 +436,7 @@ count = op.YoloDetectFromFile("screen.bmp",0.25,0.45,&retjson)
 
 ### SetDict
 
-设置字库文件(index：范围:0-9)不能超过 10 个字库。支持 OP 二进制字库和大漠文本点阵字库。
+加载文件字库到指定槽位。`index` 范围为 0-9，最多 10 个槽位。支持 OP 二进制字库和大漠文本点阵字库。
 
 ```c
 long SetDict(index,file)
@@ -447,11 +460,11 @@ long SetDict(index,file)
 op_ret = op.SetDict(0,"test.txt")
 ```
 
-注: 此函数速度很慢，全局初始化时调用一次即可，切换字库用 UseDict。文件导入时会优先尝试 OP 二进制字库，失败后按大漠文本点阵字库逐行解析。
+注：`SetDict` 加载的是文件字库，会写入进程级共享槽。多个 OP 对象使用同一个 `index` 时，可以复用这份文件字库；切换当前使用的槽位请调用 `UseDict`。文件导入时会优先尝试 OP 二进制字库，失败后按大漠文本点阵字库逐行解析。
 
 ### SetMemDict
 
-设置内存字库文件，支持大漠文本点阵字库内容。
+把内存中的字库内容加载到指定槽位。该槽位会变成当前对象的私有字库，不影响其它 OP 对象。
 
 ```c
 long SetMemDict(idx,data,size)
@@ -459,7 +472,7 @@ long SetMemDict(idx,data,size)
 
 | 参数  | 类型  | 描述         |
 | ----- | ----- | ------------ |
-| index | int   | 字库的序号   |
+| index | int   | 字库的序号，取值为 0-9 |
 | data  | bytes | 字库内容数据，可为大漠文本字库内容 |
 | size  | int   | 字库大小     |
 
@@ -480,7 +493,7 @@ op.SetMemDict(1, str, len(str))
 
 ### UseDict
 
-选择使用哪个字库文件进行识别(index：范围:0-9)
+选择当前使用的字库槽位，`index` 范围为 0-9。
 
 ```c
 long UseDict(index)
@@ -534,6 +547,8 @@ dict_info = op.GetDict(0,0)
 ### AddDict
 
 向指定字库添加一条字库信息。`dict_info` 可以是 `FetchWord/GetDict` 返回的 OP 文本单条格式，也可以是大漠文本点阵单条格式。
+
+如果该槽位原来来自 `SetDict` 的共享文件字库，第一次调用 `AddDict` 时会先复制一份到当前对象的私有槽，再追加新条目；这样不会修改其它对象正在使用的共享字库。
 
 ```c
 long AddDict(idx,dict_info)
@@ -608,6 +623,8 @@ long ClearDict(idx)
 op.ClearDict(0)
 ```
 
+注：`ClearDict` 清空的是当前对象的私有槽，并会屏蔽该对象对同槽位共享文件字库的读取。其它 OP 对象不受影响。
+
 ### GetDictCount
 
 获取指定字库中的字符数量
@@ -652,6 +669,71 @@ long GetNowDict()
 idx = op.GetNowDict()
 ```
 
+### SetBinaryPreprocess
+
+设置点阵 OCR 的二值图预处理。它只在使用本地点阵字库时生效，会影响 `Ocr/OcrEx/FindStr/FindStrEx` 和点阵制作接口；走 HTTP OCR 服务时不生效。
+
+这个接口主要用来清理文字二值图里的噪点，让找字更稳定。如果字很细或图本来很干净，不建议开太强，避免把有效笔画过滤掉。
+
+| mode | 作用 | 适合场景 |
+| ---- | ---- | -------- |
+| 0 | 关闭预处理 | 图片干净、字体较细 |
+| 1 | 去孤立噪点 | 字体边缘有零散点 |
+| 2 | 去孤立噪点，并过滤小色块 | 背景有小块干扰 |
+| 3 | 在 mode=2 基础上尝试连接轻微断笔 | 笔画有 1 像素断裂 |
+
+```c
+long SetBinaryPreprocess(mode,isolated_threshold,min_component_area,bridge_gap)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| mode | int | 预处理模式，0 关闭，1 去孤立点，2 再过滤小连通域，3 在 2 的基础上允许补 1 像素断笔 |
+| isolated_threshold | int | 孤立点判断阈值，范围 0-8 |
+| min_component_area | int | 小连通域最小面积，小于该面积的前景块会被过滤 |
+| bridge_gap | int | 是否尝试连接 1 像素断笔，0 关闭，非 0 开启 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.SetBinaryPreprocess(2,1,3,0)
+```
+
+### GetBinaryPreprocess
+
+获取当前点阵二值图预处理参数。
+
+```c
+long GetBinaryPreprocess(mode,isolated_threshold,min_component_area,bridge_gap)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| mode | int* | 返回当前预处理模式 |
+| isolated_threshold | int* | 返回孤立点判断阈值 |
+| min_component_area | int* | 返回小连通域最小面积 |
+| bridge_gap | int* | 返回是否连接 1 像素断笔 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.GetBinaryPreprocess(mode, isolated_threshold, min_component_area, bridge_gap)
+```
+
 ### FetchWord
 
 根据指定范围和颜色描述，提取字库条目信息
@@ -680,6 +762,333 @@ string FetchWord(x1,y1,x2,y2,color,word)
 ```c
 dict_info = op.FetchWord(0,0,20,20,"000000-000000","A")
 op.AddDict(0,dict_info)
+```
+
+### FetchWordEx
+
+根据指定范围、颜色和相似度，提取单个点阵字库条目。相比 `FetchWord`，该接口可以处理轻微色差或抗锯齿边缘。
+
+```c
+string FetchWordEx(x1,y1,x2,y2,color,sim,word)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| x1 | int | 区域的左上 X 坐标 |
+| y1 | int | 区域的左上 Y 坐标 |
+| x2 | int | 区域的右下 X 坐标 |
+| y2 | int | 区域的右下 Y 坐标 |
+| color | string | 颜色格式串，比如 `"FFFFFF-000000|CCCCCC-000000"` |
+| sim | double | 相似度，取值范围 0.1-1.0 |
+| word | string | 字符名称 |
+
+**返回值**
+
+类型：`string`
+
+返回可传给 `AddDict` 的字库条目。区域为空、切图失败或没有前景点时返回空字符串。
+
+**示例**
+
+```c
+dict_info = op.FetchWordEx(0,0,20,20,"000000-202020",0.9,"A")
+op.AddDict(0,dict_info)
+```
+
+### ExtractWordRects
+
+按颜色规则把指定区域里的点阵字块自动切出来。
+
+```c
+string ExtractWordRects(x1,y1,x2,y2,color,sim,min_word_h)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| x1 | int | 区域的左上 X 坐标 |
+| y1 | int | 区域的左上 Y 坐标 |
+| x2 | int | 区域的右下 X 坐标 |
+| y2 | int | 区域的右下 Y 坐标 |
+| color | string | 颜色格式串 |
+| sim | double | 相似度，取值范围 0.1-1.0 |
+| min_word_h | int | 字块最小高度，小于等于 0 时按 2 处理 |
+
+**返回值**
+
+类型：`string`
+
+返回字块矩形列表，格式为 `x1,y1,x2,y2|...`。没有切出字块时返回空字符串。
+
+**示例**
+
+```c
+rects = op.ExtractWordRects(0,0,200,40,"ffffff-202020",0.9,8)
+```
+
+### ExtractWordRectsEx
+
+按最小宽高和边距自动切出点阵字块，适合截图里夹杂小噪点或字形贴边的情况。
+
+```c
+string ExtractWordRectsEx(x1,y1,x2,y2,color,sim,min_word_w,min_word_h,padding)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| x1 | int | 区域的左上 X 坐标 |
+| y1 | int | 区域的左上 Y 坐标 |
+| x2 | int | 区域的右下 X 坐标 |
+| y2 | int | 区域的右下 Y 坐标 |
+| color | string | 颜色格式串 |
+| sim | double | 相似度，取值范围 0.1-1.0 |
+| min_word_w | int | 字块最小宽度，小于等于 0 时按 1 处理 |
+| min_word_h | int | 字块最小高度，小于等于 0 时按 2 处理 |
+| padding | int | 给每个字块额外保留的边距，小于 0 时按 0 处理 |
+
+**返回值**
+
+类型：`string`
+
+返回字块矩形列表，格式为 `x1,y1,x2,y2|...`。
+
+**示例**
+
+```c
+rects = op.ExtractWordRectsEx(0,0,200,40,"ffffff-202020",0.9,2,8,1)
+```
+
+### FetchWords
+
+自动切字，并按 `words` 的字符顺序生成多条点阵字库。切出的字块数量必须和 `words` 的字符数一致，否则返回空字符串。
+
+```c
+string FetchWords(x1,y1,x2,y2,color,sim,words,min_word_h)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| x1 | int | 区域的左上 X 坐标 |
+| y1 | int | 区域的左上 Y 坐标 |
+| x2 | int | 区域的右下 X 坐标 |
+| y2 | int | 区域的右下 Y 坐标 |
+| color | string | 颜色格式串 |
+| sim | double | 相似度，取值范围 0.1-1.0 |
+| words | string | 字符标签，顺序要和截图里从左到右切出的字块一致 |
+| min_word_h | int | 字块最小高度 |
+
+**返回值**
+
+类型：`string`
+
+返回多行字库文本，每行是一条字库。失败或数量不匹配时返回空字符串。
+
+**示例**
+
+```c
+dict_text = op.FetchWords(0,0,200,40,"ffffff-202020",0.9,"确定取消",8)
+```
+
+### FetchWordsEx
+
+使用更细的切字参数批量生成点阵字库。
+
+```c
+string FetchWordsEx(x1,y1,x2,y2,color,sim,words,min_word_w,min_word_h,padding)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| x1 | int | 区域的左上 X 坐标 |
+| y1 | int | 区域的左上 Y 坐标 |
+| x2 | int | 区域的右下 X 坐标 |
+| y2 | int | 区域的右下 Y 坐标 |
+| color | string | 颜色格式串 |
+| sim | double | 相似度，取值范围 0.1-1.0 |
+| words | string | 字符标签，数量必须和切出的字块数量一致 |
+| min_word_w | int | 字块最小宽度 |
+| min_word_h | int | 字块最小高度 |
+| padding | int | 给每个字块额外保留的边距 |
+
+**返回值**
+
+类型：`string`
+
+返回多行字库文本。失败或数量不匹配时返回空字符串。
+
+**示例**
+
+```c
+dict_text = op.FetchWordsEx(0,0,200,40,"ffffff-202020",0.9,"确定取消",2,8,1)
+```
+
+### FetchWordsByRects
+
+按指定字块矩形生成多条点阵字库。`rects` 可以直接使用 `ExtractWordRects` 或 `ExtractWordRectsEx` 的返回值。
+
+```c
+string FetchWordsByRects(x1,y1,x2,y2,color,sim,words,rects)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| x1 | int | 区域的左上 X 坐标 |
+| y1 | int | 区域的左上 Y 坐标 |
+| x2 | int | 区域的右下 X 坐标 |
+| y2 | int | 区域的右下 Y 坐标 |
+| color | string | 颜色格式串 |
+| sim | double | 相似度，取值范围 0.1-1.0 |
+| words | string | 字符标签，数量必须和 `rects` 中的矩形数量一致 |
+| rects | string | 字块矩形列表，格式为 `x1,y1,x2,y2|...` |
+
+**返回值**
+
+类型：`string`
+
+返回多行字库文本。矩形数量和 `words` 数量不一致时返回空字符串。
+
+**示例**
+
+```c
+rects = op.ExtractWordRectsEx(0,0,200,40,"ffffff-202020",0.9,2,8,1)
+dict_text = op.FetchWordsByRects(0,0,200,40,"ffffff-202020",0.9,"确定取消",rects)
+```
+
+### GetBinaryPreview
+
+返回指定区域按颜色规则二值化后的文本预览，便于检查本地点阵 OCR 使用的前景点是否选对。
+
+```c
+long GetBinaryPreview(x1,y1,x2,y2,color,sim,retstr)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| x1 | int | 区域的左上 X 坐标 |
+| y1 | int | 区域的左上 Y 坐标 |
+| x2 | int | 区域的右下 X 坐标 |
+| y2 | int | 区域的右下 Y 坐标 |
+| color | string | 颜色格式串 |
+| sim | double | 相似度，取值范围 0.1-1.0 |
+| retstr | string* | 返回文本预览 |
+
+**返回值**
+
+类型：`int`
+
+返回前景点数量。失败或没有前景点时返回 0。
+
+`retstr` 第一行为 `宽,高`，后续每行是一行点阵，`#` 表示前景点，`.` 表示背景点。
+
+**示例**
+
+```c
+count = op.GetBinaryPreview(0,0,80,20,"ffffff-202020",0.9,preview)
+```
+
+### GetWordPreview
+
+把单条字库文本转换成人眼可读的点阵预览。
+
+```c
+long GetWordPreview(dict_info,retstr)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| dict_info | string | 单条字库文本，可来自 `FetchWord/GetDict` |
+| retstr | string* | 返回点阵预览 |
+
+**返回值**
+
+类型：`int`
+
+- 0：字库条目无效
+- 1：字库条目有效
+
+`retstr` 第一行为 `字名,宽,高,前景点数量`，后续每行是点阵内容。
+
+**示例**
+
+```c
+ok = op.GetWordPreview(dict_info,preview)
+```
+
+### CheckWordDict
+
+检查一段字库文本，统计其中合法的字库条目。
+
+```c
+long CheckWordDict(dict_info,retstr)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| dict_info | string | 字库文本，支持多行 |
+| retstr | string* | 返回每条记录的检查摘要 |
+
+**返回值**
+
+类型：`int`
+
+返回合法条目数量。
+
+`retstr` 每条记录用 `|` 分隔。合法记录格式为 `行号,1,字名,宽,高,前景点数量,密度`，非法记录格式为 `行号,0,invalid`。
+
+**示例**
+
+```c
+valid_count = op.CheckWordDict(dict_text,summary)
+```
+
+### NormalizeWordDict
+
+清理字库文本，只保留合法条目，并统一输出为当前 OP 字库文本格式。
+
+```c
+long NormalizeWordDict(dict_info,retstr)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| dict_info | string | 字库文本，支持多行 |
+| retstr | string* | 返回规范化后的字库文本 |
+
+**返回值**
+
+类型：`int`
+
+返回保留下来的合法条目数量。
+
+**示例**
+
+```c
+valid_count = op.NormalizeWordDict(raw_dict,normalized)
+```
+
+### RenameWordDict
+
+按顺序替换字库条目的字名。适合批量切字后发现标签写错，需要统一改名的场景。
+
+```c
+long RenameWordDict(dict_info,words,retstr)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| dict_info | string | 字库文本，支持多行 |
+| words | string | 新字名，字符数量必须和合法字库条目数量一致 |
+| retstr | string* | 返回重命名后的字库文本 |
+
+**返回值**
+
+类型：`int`
+
+返回重命名成功的条目数量。字库为空或数量不一致时返回 0。
+
+**示例**
+
+```c
+count = op.RenameWordDict(dict_text,"确定取消",renamed)
 ```
 
 ### GetWordsNoDict
@@ -875,7 +1284,7 @@ Loop
 
 ### OcrAuto
 
-识别屏幕范围(x1,y1,x2,y2)内的字符串,自动二值化，而无需指定颜色
+识别屏幕范围(x1,y1,x2,y2)内的字符串，自动二值化，不需要指定颜色
 
 适用于字体颜色和背景相差较大的场合
 
@@ -934,7 +1343,7 @@ println(s)
 
 ### OcrAutoFromFile
 
-从文件中识别图片,自动二值化,无需指定颜色
+从文件中识别图片，自动二值化，不需要指定颜色
 
 ```c
 string OcrAutoFromFile(file_name,sim)
@@ -961,7 +1370,7 @@ println(s)
 
 ### FindStr
 
-在屏幕范围(x1,y1,x2,y2)内,查找 string(可以是任意个字符串的组合),并返回符合 color_format 的坐标位置
+在屏幕范围(x1,y1,x2,y2)内查找字符串，并返回符合 color_format 的坐标位置
 
 ```c
 long FindStr(x1,y1,x2,y2,string,color_format,sim,intX,intY)
@@ -973,7 +1382,7 @@ long FindStr(x1,y1,x2,y2,string,color_format,sim,intX,intY)
 | y1           | int    | 区域的左上 Y 坐标                                                          |
 | x2           | int    | 区域的右下 X 坐标                                                          |
 | y2           | int    | 区域的右下 Y 坐标                                                          |
-| string       | string | 待查找的字符串,可以是字符串组合，比如"长安\|洛阳\|大雁塔",中间用"\|"来分割 |
+| string       | string | 待查找的字符串，支持用 "\|" 分隔多个候选项，比如"长安\|洛阳\|大雁塔" |
 | color_format | string | 颜色格式串，比如"FFFFFF-000000\|CCCCCC-000000"每种颜色用"\|"分割           |
 | sim          | double | 相似度,取值范围 0.1-1.0                                                    |
 | intX         | int\*  | 变参指针: 返回 X 坐标没找到返回-1                                          |
@@ -997,7 +1406,7 @@ End If
 
 
 
-op_ret = op.FindStr(0,0,2000,2000,"yes|no","rrggbb-000000",1.0,intX,intY)
+op_ret = op.FindStr(0,0,2000,2000,"yes|no","ffffff-000000",1.0,intX,intY)
 If intX >= 0 and intY >= 0 Then
      op.MoveTo intX,intY
 End If
@@ -1007,7 +1416,7 @@ End If
 
 ### FindStrEx
 
-在屏幕范围(x1,y1,x2,y2)内,查找 string(可以是任意字符串的组合)
+在屏幕范围(x1,y1,x2,y2)内查找字符串
 
 该接口和 FindStr 类似，可以返回符合 color_format 的所有坐标位置
 
@@ -1021,7 +1430,7 @@ string FindStrEx(x1,y1,x2,y2,string,color_format,sim)
 | y1           | int    | 区域的左上 Y 坐标                                                          |
 | x2           | int    | 区域的右下 X 坐标                                                          |
 | y2           | int    | 区域的右下 Y 坐标                                                          |
-| string       | string | 待查找的字符串,可以是字符串组合，比如"长安\|洛阳\|大雁塔",中间用"\|"来分割 |
+| string       | string | 待查找的字符串，支持用 "\|" 分隔多个候选项，比如"长安\|洛阳\|大雁塔" |
 | color_format | string | 颜色格式串，比如"FFFFFF-000000\|CCCCCC-000000"每种颜色用"\|"分割           |
 | sim          | double | 相似度,取值范围 0.1-1.0                                                    |
 
@@ -1075,8 +1484,10 @@ string FindLine(x1,y1,x2,y2,color_format,sim)
 
 类型：`string`
 
-返回识别到的结果
+返回直线描述。结果包含直线角度和距离等信息，失败时返回空字符串。
 
 **示例**
 
-无
+```c
+ret = op.FindLine(0,0,300,300,"ffffff-202020",0.9)
+```

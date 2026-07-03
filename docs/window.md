@@ -54,7 +54,7 @@ string EnumWindow(parent,title,class_name,filter)
 | parent     | int    | 父窗口的句柄                    |
 | title      | string | 窗口的标题                      |
 | class_name | string | 窗口的类名                      |
-| filter     | int    | 表示窗口的过滤条件,可以是以下值 |
+| filter     | int    | 窗口过滤条件，可使用下表中的值相加 |
 
 **filter**
 
@@ -67,7 +67,7 @@ string EnumWindow(parent,title,class_name,filter)
 | 16  | 匹配可见的窗口                        |
 | 32  | 匹配出的窗口按照窗口打开顺序依次排列  |
 
-这些值可以相加,比如 4+8+16 就是类似于任务管理器中的窗口列表
+这些值可以相加，比如 `4+8+16` 会枚举顶级、可见窗口，效果接近任务管理器中的窗口列表。
 
 **返回值**
 
@@ -77,7 +77,9 @@ string EnumWindow(parent,title,class_name,filter)
 
 **示例**
 
-无
+```c
+hwnds = op.EnumWindow(0,"","",8+16)
+```
 
 ### EnumWindowByProcess
 
@@ -92,7 +94,7 @@ string EnumWindowByProcess(process_name,title,class_name,filter)
 | process_name | string | 进程名称                        |
 | title        | string | 窗口的标题                      |
 | class_name   | string | 窗口的类名                      |
-| filter       | int    | 表示窗口的过滤条件,可以是以下值 |
+| filter       | int    | 窗口过滤条件，可使用下表中的值相加 |
 
 **filter**
 
@@ -105,7 +107,7 @@ string EnumWindowByProcess(process_name,title,class_name,filter)
 | 16  | 匹配可见的窗口                        |
 | 32  | 匹配出的窗口按照窗口打开顺序依次排列  |
 
-这些值可以相加,比如 4+8+16 就是类似于任务管理器中的窗口列表
+这些值可以相加，比如 `4+8+16` 会枚举指定进程下的顶级、可见窗口。
 
 **返回值**
 
@@ -115,7 +117,9 @@ string EnumWindowByProcess(process_name,title,class_name,filter)
 
 **示例**
 
-无
+```c
+hwnds = op.EnumWindowByProcess("notepad.exe","","",8+16)
+```
 
 ### EnumProcess
 

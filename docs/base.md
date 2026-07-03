@@ -10,7 +10,7 @@ op.opsoft
 - [GetBasePath](#getbasepath): 获取插件所在目录
 - [GetID](#getid): 获取对象 ID
 - [GetLastError](#getlasterror): 获取最后的错误
-- [SetShowErrorMsg](#setshowerrormsg): 设置是否弹出错误信息
+- [SetShowErrorMsg](#setshowerrormsg): 设置是否显示错误信息
 - [Sleep](#sleep): 休眠
 - [InjectDll](#injectdll): 注入 DLL
 - [EnablePicCache](#enablepiccache): 是否启用图片缓存机制
@@ -35,7 +35,7 @@ string Ver()
 
 ### SetPath
 
-设置全局路径,设置了此路径后,所有接口调用中,相关的文件都相对于此路径. 比如图片,字库等.
+设置全局路径。设置后，图片、字库等相对路径都会以此目录为基准。
 
 ```c
 long SetPath(path)
@@ -54,7 +54,9 @@ long SetPath(path)
 
 **示例**
 
-无
+```c
+op.SetPath("C:\\op_data")
+```
 
 ### GetPath
 
@@ -72,7 +74,9 @@ string GetPath()
 
 **示例**
 
-无
+```c
+path = op.GetPath()
+```
 
 ### GetBasePath
 
@@ -90,11 +94,13 @@ string GetBasePath()
 
 **示例**
 
-无
+```c
+base_path = op.GetBasePath()
+```
 
 ### GetID
 
-返回当前对象的 ID 值，这个值对于每个对象是唯一存在的。可以用来判定两个对象是否一致
+返回当前对象的 ID。每个对象都有独立 ID，可用来判断两个变量是否指向同一个 OP 对象。
 
 ```c
 long GetID()
@@ -104,11 +110,13 @@ long GetID()
 
 类型：`int`
 
-当前对象的 ID 值.
+当前对象的 ID。
 
 **示例**
 
-无
+```c
+id = op.GetID()
+```
 
 ### GetLastError
 
@@ -126,11 +134,13 @@ long GetLastError()
 
 **示例**
 
-无
+```c
+err = op.GetLastError()
+```
 
 ### SetShowErrorMsg
 
-设置是否弹出错误信息,默认是打开
+设置是否显示错误信息，默认打开。
 
 ```c
 long SetShowErrorMsg(show)
@@ -138,7 +148,7 @@ long SetShowErrorMsg(show)
 
 | 参数 | 类型 | 描述                                                  |
 | ---- | ---- | ----------------------------------------------------- |
-| show | int  | 0:关闭，1:显示为信息框，2:保存到文件,3:输出到标准输出 |
+| show | int  | 0：关闭，1：显示为信息框，2：保存到文件，3：输出到标准输出 |
 
 **返回值**
 
@@ -149,7 +159,9 @@ long SetShowErrorMsg(show)
 
 **示例**
 
-无
+```c
+op.SetShowErrorMsg(0)
+```
 
 ### Sleep
 
@@ -172,14 +184,16 @@ long Sleep(millisecond)
 
 **示例**
 
-无
+```c
+op.Sleep(1000)
+```
 
 ### InjectDll
 
 将指定的 DLL 注入到指定的进程中
 
 ```c
-void InjectDll(const wchar_t* process_name,const wchar_t* dll_name, long* ret);
+long InjectDll(process_name,dll_name)
 ```
 
 | 参数         | 类型   | 描述                      |
@@ -196,11 +210,13 @@ void InjectDll(const wchar_t* process_name,const wchar_t* dll_name, long* ret);
 
 **示例**
 
-无
+```c
+op.InjectDll("target.exe","hook.dll")
+```
 
 ### EnablePicCache
 
-设置是否开启或者关闭插件内部的图片缓存机制
+设置是否启用插件内部的图片缓存机制
 
 ```c
 long EnablePicCache(enable)
@@ -208,7 +224,7 @@ long EnablePicCache(enable)
 
 | 参数   | 类型 | 描述           |
 | ------ | ---- | -------------- |
-| enable | int  | 0：关闭,1:打开 |
+| enable | int  | 0：关闭，1：打开 |
 
 **返回值**
 
@@ -219,11 +235,13 @@ long EnablePicCache(enable)
 
 **示例**
 
-无
+```c
+op.EnablePicCache(1)
+```
 
 ### CapturePre
 
-取上次操作的图色区域，保存为 file(24 位位图)
+取上次操作的图色区域，并保存为 24 位位图。
 
 ```c
 long CapturePre(file)
@@ -231,7 +249,7 @@ long CapturePre(file)
 
 | 参数 | 类型   | 描述                                                           |
 | ---- | ------ | -------------------------------------------------------------- |
-| file | string | 设置保存文件名,保存路径是 SetPath 设置的目录，也可以指定全路径 |
+| file | string | 保存文件名，默认保存到 `SetPath` 设置的目录，也可以指定全路径 |
 
 **返回值**
 
@@ -256,7 +274,7 @@ long SetScreenDataMode(mode)
 
 | 参数 | 类型 | 描述                        |
 | ---- | ---- | --------------------------- |
-| mode | int  | 0:从上到下(默认),1:从下到上 |
+| mode | int  | 0：从上到下，默认值；1：从下到上 |
 
 **返回值**
 
@@ -267,4 +285,6 @@ long SetScreenDataMode(mode)
 
 **示例**
 
-无
+```c
+op.SetScreenDataMode(0)
+```

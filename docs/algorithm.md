@@ -19,9 +19,9 @@ string AStarFindPath(mapWidth, mapHeight, disable_points, beginX, beginY, endX, 
 
 | 参数           | 类型   | 描述                                              |
 | -------------- | ------ | ------------------------------------------------- |
-| mapWidth       | int    | 区域的左上 X 坐标                                 |
-| mapHeight      | int    | 区域的左上 Y 坐标                                 |
-| disable_points | string | 不可通行的坐标，以"\|"分割，例如:"10,15 \| 20,30" |
+| mapWidth       | int    | 地图宽度                                          |
+| mapHeight      | int    | 地图高度                                          |
+| disable_points | string | 不可通行的坐标，以 "\|" 分割，例如 "10,15\|20,30" |
 | beginX         | int    | 源坐标 X                                          |
 | beginY         | int    | 源坐标 Y                                          |
 | endX           | int    | 目的坐标 X                                        |
@@ -44,22 +44,24 @@ path=op.AStarFindPath(10,10,"1,0|1,1|1,2|1,3",0,0,9,9)
 在一组位置中查找最近的位置
 
 ```c
-void FindNearestPos(const wchar_t* all_pos, long type, long x, long y, std::wstring& ret);
+string FindNearestPos(all_pos,type,x,y)
 ```
 
 | 参数    | 类型   | 描述   |
 | ------- | ------ | ------ |
-| all_pos | string | 位置   |
-| type    | int    | 类型   |
-| x       | int    | 坐标 x |
-| y       | int    | 坐标 y |
+| all_pos | string | 位置列表，以 "\|" 分割 |
+| type    | int    | 0：每项格式为 `name,x,y`；1：每项格式为 `x,y` |
+| x       | int    | 参考点 X 坐标 |
+| y       | int    | 参考点 Y 坐标 |
 
 **返回值**
 
 类型：`string`
 
-最接近指定坐标 (x, y) 的位置
+返回最接近指定坐标 `(x,y)` 的位置。`type=0` 时返回 `name,x,y`，`type=1` 时返回 `x,y`。
 
 **示例**
 
-无
+```c
+pos = op.FindNearestPos("10,10|20,30|40,50",1,18,28)
+```

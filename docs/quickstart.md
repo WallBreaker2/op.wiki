@@ -1,6 +1,6 @@
 # 快速入门
 
-## 安装插件已安装到系统
+## 注册插件到系统
 
 ```bash
 cd <path of op>
@@ -19,11 +19,11 @@ python -m pip install pywin32
 新建一个 python 脚本，输入以下代码：
 
 ```python
-# import moudles 导入pywin32的 Dispatch 函数
+# 导入 pywin32 的 Dispatch 函数
 from win32com.client import Dispatch
-# create op instance 创建op对象
+# 创建 op 对象
 op=Dispatch("op.opsoft")
-# print version of op 打印op插件的版本
+# 打印 op 插件的版本
 print(op.Ver())
 ```
 

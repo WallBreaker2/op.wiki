@@ -12,7 +12,7 @@
 - [FindMultiColorEx](#findmulticolorex): 根据指定的多点颜色查找所有颜色坐标
 - [FindPic](#findpic): 查找指定区域内的图片
 - [FindPicEx](#findpicex): 查找多个图片
-- [FindPicExS](#findpicexs): 查找多个图片同 FindPicEx
+- [FindPicExS](#findpicexs): 查找多个图片并返回图片名
 - [FindColorBlock](#findcolorblock): 查找指定区域内的颜色块
 - [FindColorBlockEx](#findcolorblockex): 查找指定区域内的所有颜色块
 - [GetColor](#getcolor): 获取指定坐标的颜色
@@ -21,6 +21,7 @@
 - [SetDisplayInput](#setdisplayinput): 设置图像输入方式
 - [LoadPic](#loadpic): 预加载图片
 - [FreePic](#freepic): 释放图片
+- [LoadMemPic](#loadmempic): 从内存加载图片
 - [GetScreenData](#getscreendata): 获取指定区域的图像数据
 - [GetScreenDataBmp](#getscreendatabmp): 获取指定区域的图像
 - [GetScreenFrameInfo](#getscreenframeinfo): 获取屏幕帧信息
@@ -69,8 +70,8 @@ long CmpColor(x,y,color,sim)
 | ----- | ------ | -------------------------------------------------------------------------------- |
 | x     | int    | X 坐标                                                                           |
 | y     | int    | Y 坐标                                                                           |
-| color | int    | 颜色字符串，例如"ffffff-202020\|000000-000000"，，每种颜色用"\|"分割，最多 10 种 |
-| sim   | double | 相似度,取值范围 0.1-1.0 标                                                       |
+| color | string | 颜色字符串，例如"ffffff-202020\|000000-000000"，每种颜色用"\|"分割，最多 10 种 |
+| sim   | double | 相似度，取值范围 0.1-1.0                                                        |
 
 **返回值**
 
@@ -82,8 +83,8 @@ long CmpColor(x,y,color,sim)
 **示例**
 
 ```c
-op = op.CmpColor(200,300,"000000-000000|ff00ff-101010",0.9)
-If op = 0 Then
+ret = op.CmpColor(200,300,"000000-000000|ff00ff-101010",0.9)
+If ret = 1 Then
     MessageBox "相等"
 End If
 ```
@@ -319,9 +320,9 @@ End If
 
 ### FindPicExS
 
-这个函数可以查找多个图片, 并且返回所有找到的图像的坐标
+查找多个图片，并返回所有命中的图片名和坐标。
 
-此函数同 FindPicEx, 只是返回值不同。
+`FindPicExS` 的参数和查找逻辑与 `FindPicEx` 一致，区别在返回格式：`FindPicEx` 返回图片序号，`FindPicExS` 返回图片名。
 
 ```c
 string FindPicExS(x1, y1, x2, y2, pic_name, delta_color,sim, dir)
@@ -602,9 +603,9 @@ op_ret = op.SetDisplayInput("mem:1230434,1920,1080,bgr")
 
 ### LoadPic
 
-预加载指定的图片加入缓存
+预加载指定图片并写入缓存。
 
-该方法需要 SetPath 设置全局路径
+该方法需要先通过 `SetPath` 设置基础路径。图片会缓存在进程级共享缓存中，多个 OP 对象加载同一路径图片时可以复用同一份图片数据。
 
 ```c
 long LoadPic(pic_name)
@@ -632,7 +633,9 @@ op_ret = op.LoadPic(all_pic)
 
 ### FreePic
 
-释放指定的图片
+释放指定图片的缓存入口。
+
+如果其它线程或对象正在使用该图片，内部会保留正在使用的图片数据；`FreePic` 只移除缓存中的入口，后续再次查找或加载同名图片时会重新读取。
 
 ```c
 long FreePic(pic_name)
@@ -658,7 +661,9 @@ op_ret = op.FreePic(all_pic)
 
 ### LoadMemPic
 
-从内存中加载图片，并将加载结果返回
+从内存中加载图片，并以 `file_name` 作为缓存名保存。
+
+`LoadMemPic` 适合图片数据已经在内存里的场景。和 `LoadPic` 不同，它不读取本地文件；后续可以用同一个 `file_name` 参与 `FindPic/FindPicEx` 等找图接口。
 
 ```c
 long LoadMemPic(file_name, data, size)
