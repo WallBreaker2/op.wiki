@@ -8,6 +8,11 @@
 - [MoveR](#mover): 鼠标相对于上次坐标移动
 - [MoveTo](#moveto): 鼠标移动到指定坐标
 - [MoveToEx](#movetoex): 鼠标移动到指定随机坐标
+- [MoveToSmooth](#movetosmooth): 按轨迹移动到指定坐标
+- [MoveToExSmooth](#movetoexsmooth): 随机目标点并按轨迹移动
+- [MovePath](#movepath): 按指定路径移动
+- [DragPath](#dragpath): 按指定路径拖拽
+- [SetMouseTrajectory](#setmousetrajectory): 设置鼠标轨迹参数
 - [LeftClick](#leftclick): 按下鼠标左键
 - [LeftDoubleClick](#leftdoubleclick): 双击鼠标左键
 - [LeftDown](#leftdown): 按住鼠标左键
@@ -34,6 +39,22 @@
 - [WheelUp](#wheelup): 滚轮向上滚
 - [GetCursorShape](#getcursorshape): 获取当前鼠标形状特征
 - [SetMouseDelay](#setmousedelay): 设置鼠标点击时按下和弹起的时间间隔
+
+## 鼠标轨迹说明
+
+普通点击优先用 `MoveTo`、`MoveToEx`，它们会直接移动到目标位置，速度快，也兼容旧脚本。
+
+需要连续移动时再用轨迹接口，比如拖动地图、拖动背包物品、滑块、长按拖拽这类操作。轨迹接口会把一次移动拆成多个点发送，`duration` 表示整段轨迹的耗时，单位为毫秒。`duration` 传 0 时不会额外等待，但仍会按轨迹拆点。
+
+如果需要统一调整轨迹风格，可以先调用 `SetMouseTrajectory`。它只影响 `MoveToSmooth`、`MoveToExSmooth`、`MovePath`、`DragPath`，不会改变 `MoveTo`、`MoveToEx`、点击和键盘输入。
+
+路径格式统一为：
+
+```text
+x1,y1|x2,y2|x3,y3
+```
+
+路径至少需要两个不同的点。坐标含义和当前鼠标绑定模式一致：绑定窗口后一般是窗口客户区坐标，未绑定时是屏幕坐标。
 
 ## 接口方法
 
@@ -146,6 +167,162 @@ op.MoveToEx(100,100,10,10)
 ```
 
 注：此函数会把鼠标移动到指定范围 `(x,y,x+w,y+h)` 内的随机一点。`w` 或 `h` 可以为负数，此时随机范围会向 `x` 或 `y` 的反方向展开。
+
+### MoveToSmooth
+
+按轨迹把鼠标移动到指定坐标。
+
+```c
+long MoveToSmooth(x,y,duration)
+```
+
+| 参数     | 类型 | 描述                 |
+| -------- | ---- | -------------------- |
+| x        | int  | 目标 X 坐标          |
+| y        | int  | 目标 Y 坐标          |
+| duration | int  | 整段轨迹耗时，单位毫秒 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+// 用 200 毫秒移动到 300, 180
+op.MoveToSmooth(300,180,200)
+```
+
+### MoveToExSmooth
+
+在指定范围内随机取一个目标点，然后按轨迹移动过去。
+
+```c
+string MoveToExSmooth(x,y,w,h,duration)
+```
+
+| 参数     | 类型 | 描述                 |
+| -------- | ---- | -------------------- |
+| x        | int  | 起始 X 坐标          |
+| y        | int  | 起始 Y 坐标          |
+| w        | int  | 宽度，从 x 开始计算  |
+| h        | int  | 高度，从 y 开始计算  |
+| duration | int  | 整段轨迹耗时，单位毫秒 |
+
+**返回值**
+
+类型：`string`
+
+成功时返回最终移动到的点，格式为 `x,y`。失败时返回空字符串。
+
+**示例**
+
+```c
+// 在按钮区域内随机取点，再用轨迹移动过去
+pos = op.MoveToExSmooth(500,300,80,30,180)
+```
+
+注：`w` 或 `h` 可以为负数，随机范围会向反方向展开。
+
+### MovePath
+
+按指定路径移动鼠标。适合使用录制出来的轨迹，或者脚本自己生成的轨迹点。
+
+```c
+long MovePath(path,duration)
+```
+
+| 参数     | 类型   | 描述                                |
+| -------- | ------ | ----------------------------------- |
+| path     | string | 路径点，格式为 `x,y|x,y|x,y`        |
+| duration | int    | 整条路径耗时，单位毫秒              |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+op.MovePath("100,120|140,132|190,160|240,210",300)
+```
+
+注：路径至少需要两个不同的点。点与点之间距离较远时，内部会补中间点，不会只在几个关键点之间硬跳。
+
+### DragPath
+
+按指定路径拖拽鼠标。函数会先移动到路径第一个点，然后按下左键，沿路径移动到最后一个点，最后松开左键。
+
+```c
+long DragPath(path,duration)
+```
+
+| 参数     | 类型   | 描述                         |
+| -------- | ------ | ---------------------------- |
+| path     | string | 拖拽路径，格式为 `x,y|x,y`   |
+| duration | int    | 拖拽过程耗时，单位毫秒       |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+// 从 300,400 拖到 520,420
+op.DragPath("300,400|380,410|450,416|520,420",500)
+```
+
+注：`DragPath` 适合地图拖动、滑块、物品拖拽。只是移动鼠标时用 `MovePath`，需要按住左键拖动时用 `DragPath`。
+
+### SetMouseTrajectory
+
+设置鼠标轨迹参数。这个设置保存在当前对象里，后续的轨迹移动都会使用这组参数。
+
+```c
+long SetMouseTrajectory(mode,min_duration,max_duration,jitter,start_delay,end_delay)
+```
+
+| 参数         | 类型 | 描述 |
+| ------------ | ---- | ---- |
+| mode         | int  | 轨迹类型：0 默认，1 直线，2 贝塞尔曲线 |
+| min_duration | int  | 最小轨迹耗时，单位毫秒。`duration` 传 0 时会使用这个值 |
+| max_duration | int  | 最大轨迹耗时，单位毫秒。传 0 表示不限制 |
+| jitter       | int  | 抖动幅度，范围 0-100。0 表示不做曲线偏移 |
+| start_delay  | int  | 起步停顿，单位毫秒。移动前等待 |
+| end_delay    | int  | 落点停顿，单位毫秒。`DragPath` 会在松开左键前等待 |
+
+**返回值**
+
+类型：`int`
+
+- 0：失败
+- 1：成功
+
+**示例**
+
+```c
+// 直线移动，至少 80 毫秒，最多 300 毫秒，到点后停 30 毫秒
+op.SetMouseTrajectory(1,80,300,0,0,30)
+op.MoveToSmooth(600,420,0)
+
+// 使用曲线轨迹，保留轻微抖动，适合拖拽类操作
+op.SetMouseTrajectory(2,120,600,18,40,80)
+op.DragPath("300,400|380,410|460,418|520,420",0)
+```
+
+注：`SetMouseTrajectory` 只管轨迹移动。鼠标按下和弹起之间的间隔仍然用 `SetMouseDelay` 设置。
+
+`MovePath` 和 `DragPath` 的路径由脚本传入，内部不会再改成别的曲线；它们会使用这里设置的最小/最大耗时、起步停顿和落点停顿。
 
 ### LeftClick
 
