@@ -6,6 +6,7 @@
 
 - [BindWindow](#bindwindow): 绑定窗口
 - [BindWindowEx](#bindwindowex): 扩展绑定窗口
+- [LockInput](#lockinput): 锁定目标窗口的外部输入
 - [UnBindWindow](#unbindwindow): 解除绑定窗口
 - [IsBind](#isbind): 判断当前对象是否已绑定窗口
 - [GetBindWindow](#getbindwindow): 获取当前对象已经绑定的窗口句柄
@@ -120,6 +121,38 @@ op_ret = op.BindWindowEx(parent_hwnd,child_hwnd,"normal","windows","windows",0)
 ```
 
 说明：`BindWindow` 等同于显示窗口和输入窗口都传同一个句柄。遇到嵌套窗口、模拟器、浏览器控件时，如果截图区域和实际接收键鼠的窗口不是同一个，可以使用 `BindWindowEx` 分开指定。
+
+### LockInput
+
+锁定目标窗口的外部输入，防止脚本执行过程中被人工鼠标、键盘操作打断。此接口只对 `dx` 鼠标、`dx` 键盘模式有效，普通前台模式和 `windows` 后台模式不会生效。
+
+```c
+long LockInput(lock)
+```
+
+| 参数 | 类型 | 描述 |
+| ---- | ---- | ---- |
+| lock | int  | 0 解除锁定；1 锁定鼠标和键盘；2 只锁定鼠标；3 只锁定键盘 |
+
+**返回值**
+
+类型：`int`
+
+- 0: 失败
+- 1: 成功
+
+**示例**
+
+```c
+op_ret = op.BindWindow(hwnd,"normal","dx","dx",0)
+op.LockInput(1)
+// 这里执行需要稳定鼠标、键盘状态的操作
+op.LockInput(0)
+```
+
+注：`LockInput` 锁的是目标窗口里的外部输入，不会锁住整个系统。锁定后，脚本通过本对象发送的 `dx` 鼠标、键盘操作仍然可以正常进入目标窗口。`UnBindWindow` 会自动解除锁定，但脚本里最好还是在操作结束后主动调用 `LockInput(0)`。
+
+如果只把鼠标绑定成 `dx`，请使用 `LockInput(2)`；只把键盘绑定成 `dx`，请使用 `LockInput(3)`。调用 `LockInput(1)` 时，鼠标和键盘都需要是 `dx` 模式。
 
 
 ### UnBindWindow
